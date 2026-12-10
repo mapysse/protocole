@@ -58,18 +58,6 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
    2. Pages du menu
    --------------------------------------------------------------------- */
 @media (max-width: 760px) {
-  /* Barre du bas : pleine largeur, défilable, icônes + petits libellés */
-  .dock { left: 0; right: 0; bottom: 0; transform: none; border-radius: 22px 22px 0 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 0;
-    overflow-x: auto; scrollbar-width: none; justify-content: flex-start; animation: none; }
-  .dock::-webkit-scrollbar { display: none; }
-  .dock a { min-width: 68px; height: 52px; padding: 0 6px; flex: none; }
-  .dock a svg { width: 20px; height: 20px; }
-  .dock a span { font-size: 9px; letter-spacing: .04em; }
-  .dock-moi { flex-direction: column !important; gap: 3px !important; padding: 0 6px !important; }
-  .dock-moi .nav-nom { font-size: 9px !important; max-width: 60px; }
-  .nav-avatar { width: 24px; height: 24px; font-size: 11px; }
-  .dock-curseur { top: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); }
-  body.avec-dock .contenu { padding-bottom: 100px; }
 
   .contenu, .contenu.large { padding: 22px 14px 100px; }
   .titre-page { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
@@ -127,17 +115,54 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
 
 /* Téléphone en paysage : peu de hauteur */
 @media (max-height: 500px) and (orientation: landscape) {
-  .dock { bottom: 6px; padding: 4px; }
-  .dock a { height: 42px; min-width: 64px; padding: 0 8px; }
-  .dock a svg { width: 18px; height: 18px; }
-  .dock a span { font-size: 9px; }
-  .dock-moi .nav-nom { display: none; }
-  .nav-avatar { width: 26px; height: 26px; }
-  .dock-curseur { top: 4px; bottom: 4px; }
-  body.avec-dock .contenu { padding-bottom: 80px; }
   .contenu, .contenu.large { padding-top: 18px; }
   .titre-page h1 { font-size: 34px; }
   .accueil { padding-top: 16px; padding-bottom: 80px; justify-content: flex-start; }
   .logo { font-size: 64px; }
   #liste-decks, #deck { max-height: calc(100vh - 100px); }
 }
+
+/* ---------------------------------------------------------------------
+   Menu déroulant (téléphone) : remplace la barre flottante du bas
+   --------------------------------------------------------------------- */
+#barre-mobile, #menu-voile { display: none; }
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  #barre-mobile { display: flex; align-items: center; gap: 12px; position: fixed; top: 0; left: 0; right: 0; z-index: 950;
+    height: calc(54px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, rgba(30,30,44,.92), rgba(16,16,24,.88)); border-bottom: 1px solid rgba(255,255,255,.08);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .bm-logo { font-family: var(--titre, inherit); font-weight: 800; font-size: 20px; letter-spacing: .08em; color: var(--or, #f0cf8e); text-decoration: none; }
+  .bm-page { flex: 1; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm-bouton { position: relative; width: 44px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; padding: 0; }
+  .bm-bouton i { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--texte, #eee); transition: transform .25s, opacity .2s; }
+  body.menu-ouvert .bm-bouton i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  body.menu-ouvert .bm-bouton i:nth-child(2) { opacity: 0; }
+  body.menu-ouvert .bm-bouton i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .bm-bouton.pack-pret::after { content: ''; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #ff5a5a; box-shadow: 0 0 0 2px #15141c, 0 0 10px #ff5a5a; }
+
+  #menu-voile { display: block; position: fixed; inset: 0; z-index: 940; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  body.menu-ouvert #menu-voile { opacity: 1; pointer-events: auto; }
+
+  /* la liste qui se déroule sous la barre */
+  .dock { top: calc(54px + env(safe-area-inset-top)); bottom: auto; left: auto; right: max(8px, env(safe-area-inset-right)); transform: translateY(-8px);
+    width: min(280px, calc(100vw - 16px)); max-height: calc(100dvh - 70px - env(safe-area-inset-top)); overflow-y: auto;
+    flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; margin-top: 6px; border-radius: 18px; z-index: 960;
+    animation: none; opacity: 0; visibility: hidden; transition: opacity .18s, transform .18s, visibility 0s .18s; }
+  body.menu-ouvert .dock { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .18s; }
+  .dock::before { display: none; }
+  .dock-curseur { display: none; }
+  .dock a, .dock-moi { flex-direction: row !important; justify-content: flex-start; gap: 14px !important; min-width: 0; height: 48px; padding: 0 14px !important; border-radius: 12px; }
+  .dock a svg { width: 20px; height: 20px; }
+  .dock a span, .dock-moi .nav-nom { display: block; font-size: 14px !important; letter-spacing: .02em !important; text-transform: none !important; max-width: none; }
+  .dock a:hover svg { transform: none; }
+  .dock a.vise { color: inherit !important; }
+  .dock a.on { background: linear-gradient(180deg, #f0cf8e, #c9a35c); color: #2a1b05 !important; }
+  .dock-moi { order: -1; border-bottom: 1px solid rgba(255,255,255,.08); border-radius: 12px 12px 4px 4px; margin-bottom: 2px; }
+  .nav-avatar { width: 28px; height: 28px; font-size: 12px; }
+  .dock a.pack-pret::after { top: 50%; right: 14px; margin-top: -4px; }
+
+  body.avec-dock .contenu, .contenu, .contenu.large { padding-top: calc(76px + env(safe-area-inset-top)); padding-bottom: 40px; }
+  body.avec-dock .accueil { padding-top: calc(72px + env(safe-area-inset-top)); padding-bottom: 40px; }
+}
+body.integre #barre-mobile, body.integre #menu-voile { display: none !important; }

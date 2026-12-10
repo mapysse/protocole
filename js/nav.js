@@ -32,9 +32,29 @@ const Nav = {
     // petit rebond au clic
     el.querySelectorAll('a').forEach(a => a.addEventListener('pointerdown', () => { a.classList.remove('tape'); void a.offsetWidth; a.classList.add('tape'); }));
     document.body.classList.add('avec-dock');
+    Nav.menuMobile(el, page, liens);
     Nav.majMoi();
     Nav.majPack();
     Nav.majDefis();
+  },
+  // Sur téléphone : barre du haut avec un bouton ☰ qui déroule le menu
+  menuMobile(el, page, liens) {
+    const noms = Object.fromEntries(liens.map(([k, , t]) => [k, t])); noms.profil = 'Profil'; noms.regles = 'Règles';
+    const barre = document.createElement('div');
+    barre.id = 'barre-mobile';
+    barre.innerHTML = `<a href="index.html" class="bm-logo">JDC</a><span class="bm-page">${noms[page] || ''}</span>
+      <button type="button" class="bm-bouton" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>`;
+    document.body.appendChild(barre);
+    const voile = document.createElement('div'); voile.id = 'menu-voile'; document.body.appendChild(voile);
+    const btn = barre.querySelector('.bm-bouton');
+    const basculer = (o) => { document.body.classList.toggle('menu-ouvert', o); btn.setAttribute('aria-expanded', o); };
+    btn.onclick = () => basculer(!document.body.classList.contains('menu-ouvert'));
+    voile.onclick = () => basculer(false);
+    el.querySelectorAll('a').forEach(a => a.addEventListener('click', () => basculer(false)));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') basculer(false); });
+    // la pastille (pack prêt, partie guidée) se voit aussi sur le bouton
+    const pastille = () => btn.classList.toggle('pack-pret', !!el.querySelector('a.pack-pret'));
+    new MutationObserver(pastille).observe(el, { subtree: true, attributes: true, attributeFilter: ['class'] });
   },
   // Pastille sur Défis tant que la partie guidée n'est pas faite
   async majDefis() {
