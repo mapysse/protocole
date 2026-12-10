@@ -8,6 +8,9 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `classeur.html` : toutes les cartes, filtres, grande carte au clic
 - `decks.html` : mes decks + éditeur (4 créatures, 20 capacités, 2 exemplaires max)
 - `ouverture.html` : un pack de 5 cartes toutes les 6 h, avec l'animation d'ouverture
+- `defis.html` : la partie guidée (`partie.html?tuto`, code dans `js/tuto.js`), invitation tant qu'elle n'est pas faite
+- `boutique.html` : effets de terrain à 50 gemmes (catalogue et dessins dans `js/terrains.js`, styles dans `css/terrains.css`, script SQL 08)
+- `classement.html` : classement du mode Classé, tous les joueurs (script SQL 09)
 - `profil.html` : pseudo, avatar, compte (e-mail + mot de passe), statistiques
 - `equipe.html?p=…` : choix de l'équipe pour une partie en ligne
 - `partie.html?p=…` : la partie en ligne ; `partie.html` seul = contre le bot

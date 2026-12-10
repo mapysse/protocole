@@ -664,3 +664,12 @@ html { scroll-behavior: smooth; }
   animation: lisere 3s linear infinite; }
 @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes lisere { to { --ang: 360deg; } }
+.chiffres b.gemmes { color: #9fdcff; }
+
+/* Accueil : lien vers le classement */
+.lien-classement { align-self: flex-end; margin: 4px 6px 0; font-size: 13px; color: var(--or); text-decoration: none; opacity: .8; transition: opacity .2s, transform .2s; }
+.lien-classement:hover { opacity: 1; transform: translateX(3px); }
+
+/* Règles ouvertes depuis le menu pause d'une partie : sans la barre du bas */
+body.integre .dock { display: none; }
+body.integre .contenu { padding-top: 20px; padding-bottom: 40px; }

@@ -59,3 +59,29 @@ function toast(txt, erreur = false) {
   const t = document.createElement('div'); t.className = 'toast' + (erreur ? ' erreur' : ''); t.textContent = txt;
   document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
 }
+
+// ===== Partie guidée (onglet Défis) : faite ou pas, et ses 50 gemmes =====
+// Gardée dans ce navigateur, et sur le profil Supabase quand on a une session (script 07 : tuto_fini, gemmes, finir_tuto).
+// Faite sans session : les gemmes sont données dès qu'un profil existe (au prochain chargement d'une page).
+const CLE_TUTO = 'jdc_tuto_fini';
+const GEMMES_TUTO = 50;
+async function tutoFait() {
+  const local = !!localStorage.getItem(CLE_TUTO);
+  const c = sb ? await compte().catch(() => null) : null;
+  if (!c) return local;
+  const r = await sb.from('profils').select('tuto_fini').eq('id', c.id).maybeSingle();
+  if (r.error || !r.data) return local;           // script 07 pas lancé, ou pas encore de profil
+  if (r.data.tuto_fini) { localStorage.setItem(CLE_TUTO, '1'); return true; }
+  if (local) rpc('finir_tuto').catch(() => {});   // faite avant d'avoir un profil : on donne les gemmes maintenant
+  return local;
+}
+// Renvoie le total de gemmes du joueur, ou null sans profil
+async function marquerTutoFait() {
+  localStorage.setItem(CLE_TUTO, '1');
+  const c = sb ? await compte().catch(() => null) : null;
+  if (!c) return null;
+  try { return await rpc('finir_tuto'); } catch { return null; }
+}
+
+// App installable (manifest.webmanifest + sw.js) : seulement en http(s), pas en file://
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0c0b0e">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/app/icone-192.png">
+  <link rel="apple-touch-icon" href="images/app/icone-apple-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>JDC · Classement</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/classement.css">
+</head>
+<body class="page app" data-page="classement">
+  <div class="fond"></div>
+  <nav id="nav" data-page="classement"></nav>
+
+  <main class="contenu etroit" id="classement">
+    <header class="titre-page">
+      <div><h1>Classement</h1><p>Tous les joueurs du mode Classé, rangés par Elo.</p></div>
+      <a class="btn plein" href="index.html">Jouer en Classé</a>
+    </header>
+    <div id="ma-place"></div>
+    <div id="podium" class="podium"></div>
+    <div class="outils-classement"><input id="cherche" placeholder="Chercher un joueur" autocomplete="off"><span id="compte"></span></div>
+    <div id="liste" class="table-classement"><p class="vide">Chargement…</p></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/collection.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/classement.js"></script>
+</body>
+</html>

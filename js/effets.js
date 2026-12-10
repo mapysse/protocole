@@ -40,7 +40,9 @@ const Effets = (() => {
   function basculerSon() { muet = !muet; localStorage.setItem('jdc-muet', muet ? '1' : '0'); return muet; }
 
   // --- Particules ---
+  const calme = () => document.body.classList.contains('calme');   // « Réduire les animations » (menu pause)
   function eclats(x, y, couleur, n = 22, force = 1) {
+    if (calme()) n = Math.min(n, 4);
     for (let i = 0; i < n; i++) {
       const p = el('particule', { left: x + 'px', top: y + 'px', '--c': couleur });
       const a = Math.random() * Math.PI * 2, v = (60 + Math.random() * 140) * force, s = .5 + Math.random() * 1.4;
@@ -71,6 +73,7 @@ const Effets = (() => {
   }
 
   function secouer(fort = false) {
+    if (calme()) return;
     const s = document.getElementById('scene'); s.classList.remove('secoue'); void s.offsetWidth; s.classList.add('secoue');
     if (fort) s.animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], { duration: 250 });
   }

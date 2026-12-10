@@ -1,0 +1,58 @@
+/* ===== Partie guidée : bulle sur le plateau, fenêtres, invitation dans Défis ===== */
+#tuto-bulle { position: absolute; right: 18px; top: 116px; width: 300px; z-index: 985; padding: 16px 18px 14px; border-radius: 18px;
+  background: rgba(24,21,28,.94); border: 1px solid rgba(233,194,122,.35); box-shadow: var(--ombre), 0 0 40px rgba(233,194,122,.12);
+  opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .3s cubic-bezier(.2,1.2,.4,1); pointer-events: none; }
+#tuto-bulle.on { opacity: 1; transform: none; pointer-events: auto; }
+.tuto-tete { display: flex; justify-content: space-between; align-items: center; }
+.tuto-tete small, .tuto-boite > small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--or); }
+.tuto-tete a { font-size: 12px; color: var(--doux); text-decoration: none; }
+.tuto-tete a:hover { color: #fff; }
+#tuto-bulle h3 { margin: 6px 0 10px; font-family: var(--titre); font-size: 18px; font-weight: 400; color: #fff6e6; letter-spacing: .03em; }
+#tuto-bulle ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+#tuto-bulle li { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.4; color: var(--doux); }
+#tuto-bulle li b { color: var(--texte); }
+#tuto-bulle li i { flex: none; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); position: relative; }
+#tuto-bulle li.courante { color: var(--texte); }
+#tuto-bulle li.courante i { border-color: var(--or); box-shadow: 0 0 10px rgba(233,194,122,.6); animation: tutoPouls 1.2s ease-in-out infinite; }
+#tuto-bulle li.fait { opacity: .55; }
+#tuto-bulle li.fait i { border-color: var(--soin); background: var(--soin); }
+#tuto-bulle li.fait i::after { content: ''; position: absolute; left: 3.5px; top: 0.5px; width: 4px; height: 8px; border: solid #15131a; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tuto-astuce { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--trait); font-size: 12px; color: var(--doux); }
+@keyframes tutoPouls { 50% { box-shadow: 0 0 0 5px rgba(233,194,122,.15), 0 0 14px rgba(233,194,122,.7); } }
+
+/* ce qu'il faut toucher */
+.piece.tuto-cible .tilt { box-shadow: 0 0 0 3px var(--or), 0 0 34px rgba(233,194,122,.7); animation: tutoCarte 1.2s ease-in-out infinite; }
+.emplacement.tuto-cible { border: 2px dashed var(--or) !important; background: rgba(233,194,122,.1); animation: tutoCarte 1.2s ease-in-out infinite; }
+#pret.tuto-cible { box-shadow: 0 0 0 4px rgba(233,194,122,.5), 0 0 40px rgba(233,194,122,.6); }
+@keyframes tutoCarte { 50% { box-shadow: 0 0 0 3px var(--or), 0 0 50px rgba(233,194,122,.9); } }
+
+/* fenêtres entre les tours et invitation */
+.tuto-boite { max-width: 560px !important; }
+.tuto-boite h2 { font-family: var(--titre); font-weight: 400; font-size: 40px; text-transform: uppercase; margin: 6px 0 14px; color: #fff6e6; letter-spacing: .03em; }
+.tuto-texte p { margin: 0 0 12px; color: var(--doux); line-height: 1.5; }
+.tuto-texte b { color: var(--texte); }
+.tuto-boite .choix { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
+.tuto-boite .btn { text-decoration: none; }
+
+/* page Défis */
+.defi-guide { display: flex; gap: 28px; align-items: center; padding: 30px 32px; border-radius: 28px; background: var(--panneau); border: 1px solid rgba(233,194,122,.3); box-shadow: var(--ombre); }
+.defi-guide .bientot-icone { flex: none; }
+.defi-guide h2 { margin: 0 0 6px; font-family: var(--titre); font-size: 30px; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; color: #fff6e6; }
+.defi-guide p { margin: 0 0 16px; color: var(--doux); line-height: 1.5; }
+.defi-guide .btn { text-decoration: none; }
+.defi-etat { display: inline-block; margin-left: 10px; font-size: 12px; padding: 3px 10px; border-radius: 20px; vertical-align: middle; font-family: var(--sans); letter-spacing: 0; text-transform: none; border: 1px solid rgba(233,194,122,.5); color: var(--or); }
+.defi-etat.fait { border-color: rgba(123,227,166,.5); color: var(--soin); }
+.defis-bientot { margin-top: 18px; padding: 22px 32px; border-radius: 22px; border: 1px dashed var(--trait); color: var(--doux); text-align: center; }
+@media (max-width: 700px) { .defi-guide { flex-direction: column; text-align: center; } }
+
+/* un lien .btn doit être un bloc, sinon le reflet du survol déborde du bouton */
+.defi-guide .btn, .tuto-boite .btn { display: inline-block; }
+
+/* gemmes */
+.gemme-ico { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -1px; transform: rotate(45deg); border-radius: 3px;
+  background: linear-gradient(135deg, #d9f4ff, #6fc8ff 45%, #2f6fd6); box-shadow: 0 0 10px rgba(111,200,255,.7), inset 0 0 0 1px rgba(255,255,255,.5); }
+.defi-gain { display: inline-block; margin-left: 8px; font-size: 12px; padding: 3px 10px; border-radius: 20px; vertical-align: middle; font-family: var(--sans); letter-spacing: 0; text-transform: none; border: 1px solid rgba(111,200,255,.45); color: #9fdcff; }
+.defi-gain .gemme-ico { width: 9px; height: 9px; margin-right: 6px; vertical-align: 0; }
+.tuto-gain { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: -6px 0 18px; font-size: 20px; font-weight: 700; color: #bfe8ff; }
+.tuto-gain small { font-size: 13px; font-weight: 400; color: var(--doux); }
+p.tuto-gain { display: block; font-size: 15px; margin: 0; }

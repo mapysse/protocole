@@ -1,0 +1,61 @@
+/* ===== Effets de terrain (js/terrains.js) : plateau et boutique ===== */
+.terrain { --o: 1; position: absolute; inset: 0; pointer-events: none; opacity: var(--o); animation: t-entree 1.8s cubic-bezier(.2,.8,.3,1) both; }
+.terrain.adv { --o: .62; }
+/* Sur le vrai plateau : plus discret, pour laisser lire les cartes */
+#tapis .terrain.moi { --o: .72; }
+#tapis .terrain.adv { --o: .45; }
+.terrain svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+
+/* Mon écran : dans ma moitié, tourné vers moi, liseré à mon bord */
+.terrain.moi::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--c), transparent); box-shadow: 0 0 22px var(--c); opacity: .7; }
+/* Écran de l'adversaire : le même effet, en face, retourné vers son propriétaire, plus discret */
+.terrain.adv { transform: rotate(180deg); filter: saturate(.85); }
+.terrain.adv::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: .45; }
+
+@keyframes t-entree { 0% { opacity: 0; filter: brightness(2.4) blur(6px); } 35% { opacity: var(--o); } 100% { opacity: var(--o); filter: saturate(.85); } }
+
+/* -- Grille tactique (Protocole) -- */
+.t-scan { animation: t-scan 4.5s linear infinite; }
+@keyframes t-scan { from { transform: translateY(380px); } to { transform: translateY(-80px); } }
+.t-clignote { animation: t-clignote 2s ease-in-out infinite; opacity: 0; }
+@keyframes t-clignote { 0%, 60%, 100% { opacity: 0; } 70%, 85% { opacity: .9; } }
+.t-pulse { animation: t-pulse 3s ease-in-out infinite; }
+@keyframes t-pulse { 50% { stroke-opacity: .15; } }
+.t-vise { animation: t-vise 12s linear infinite; }
+@keyframes t-vise { to { transform: rotate(360deg); } }
+
+/* -- Ruche vibrante (Essaim) -- */
+.t-respire { animation: t-respire 4s ease-in-out infinite; }
+@keyframes t-respire { 50% { stroke-opacity: .16; } }
+.t-alveole { opacity: 0; animation: t-alveole 3s ease-in-out infinite; }
+@keyframes t-alveole { 0%, 100% { opacity: 0; } 50% { opacity: .28; } }
+.t-flotte { animation: t-flotte 7s ease-in-out infinite; opacity: .6; }
+@keyframes t-flotte { 0%, 100% { transform: translate(0, 0); opacity: .15; } 30% { transform: translate(18px, -14px); opacity: .7; } 65% { transform: translate(-12px, -26px); opacity: .45; } }
+
+/* -- Fosse abyssale (Abysse) -- */
+.t-vague { animation: t-vague 8s linear infinite; }
+@keyframes t-vague { to { transform: translateX(var(--dx)); } }
+.t-bulle { animation: t-bulle 7s ease-in infinite; opacity: 0; }
+@keyframes t-bulle { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateY(-330px); opacity: 0; } }
+
+/* -- Mycélium (Parasite) -- */
+.t-veine { stroke-dasharray: 1; stroke-dashoffset: 1; stroke-opacity: .6; animation: t-pousse 2.6s cubic-bezier(.3,.6,.3,1) forwards; }
+@keyframes t-pousse { to { stroke-dashoffset: 0; } }
+.t-battement { animation: t-battement 2.4s ease-in-out infinite; }
+@keyframes t-battement { 0%, 100% { opacity: .75; } 12% { opacity: 1; } 24% { opacity: .8; } 36% { opacity: .98; } }
+.t-pustule { animation: t-pustule 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes t-pustule { 0%, 100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1.25); opacity: 1; } }
+
+/* -- Vent des dunes (Nomade) -- */
+.t-ride { animation: t-vague 16s linear infinite; }
+.t-rafale { animation: t-rafale 3s linear infinite; opacity: 0; }
+@keyframes t-rafale { 0% { transform: translateX(-300px); opacity: 0; } 20% { opacity: .7; } 70% { opacity: .5; } 100% { transform: translateX(1450px); opacity: 0; } }
+.t-grain { animation: t-grain 6s linear infinite; opacity: 0; }
+@keyframes t-grain { 0% { transform: translate(-20px, 0); opacity: 0; } 10% { opacity: .8; } 50% { transform: translate(650px, -18px); } 90% { opacity: .6; } 100% { transform: translate(1320px, 6px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .terrain, .terrain * { animation-duration: 0s !important; animation-iteration-count: 1 !important; } }
+
+/* Fin de partie Classée : gemmes gagnées */
+.elo-fin b.gemmes-gain { color: #9fdcff; text-shadow: 0 0 18px rgba(111,200,255,.5); font-size: 22px; margin-left: 4px; }

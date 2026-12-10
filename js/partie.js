@@ -5,6 +5,7 @@
 
 (() => {
   if (param('p')) { EnLigne.lancer(param('p')); return; }
+  if (location.search.includes('tuto')) { PartieGuidee.lancer(); return; }
 
   let progBot = null, attenteBot = null;
 
@@ -15,7 +16,8 @@
     if (param('mode') === 'draft') ChoixEquipe.draft(v, o); else ChoixEquipe.ouvrir(v, o);
   }
 
-  function lancer(type, pris, pioche) {
+  async function lancer(type, pris, pioche) {
+    const monEffet = typeof Terrains !== 'undefined' && sb ? await Terrains.monEffet().catch(() => null) : null;
     // le bot prend un deck de départ d'un autre Type, avec 4 créatures au hasard de ce Type
     const typesBot = Object.keys(TYPES).filter(t => t !== type && TYPES[t].creatures.length >= 4);
     const tBot = typesBot[Math.floor(Math.random() * typesBot.length)];
@@ -25,6 +27,7 @@
     pris.slice(0, 2).forEach((id, i) => place(moi, moi.creatures.find(c => c.def.id === id), i));
     const st = shuffle([...bot.creatures]).slice(0, 2); place(bot, st[0], 0); place(bot, st[1], 1);
     Plateau.demarrer(g, {
+      terrains: [monEffet, null],
       // le bot réfléchit un peu, puis pose ses cartes (on les voit face cachée)
       preparerAdversaire: (g) => {
         progBot = null;

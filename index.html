@@ -3,6 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0c0b0e">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/app/icone-192.png">
+  <link rel="apple-touch-icon" href="images/app/icone-apple-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>JDC</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/pages.css">
@@ -61,6 +67,7 @@
           <button class="option" data-public="classe" style="--c: var(--or)"><img class="o-carte" data-carte="leviathan" alt=""><span class="o-txt"><span class="o-t">Classé</span><span class="o-d" id="mon-elo">Ton Elo en jeu</span></span><svg class="o-fl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button class="option" data-public="detente" style="--c: var(--essaim)"><img class="o-carte" data-carte="libellule" alt=""><span class="o-txt"><span class="o-t">Partie rapide</span><span class="o-d">Ton deck, sans enjeu</span></span><svg class="o-fl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
           <button class="option" data-public="draft" style="--c: var(--protocole)"><img class="o-carte" data-carte="sentinelle" alt=""><span class="o-txt"><span class="o-t">Draft</span><span class="o-d">3 decks au hasard, 1 minute pour choisir</span></span><svg class="o-fl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <a class="lien-classement" href="classement.html">Voir le classement du mode Classé →</a>
         </div>
         <div class="jouer-panneau cache" data-panneau="prive">
           <button class="option" data-prive="detente" style="--c: var(--essaim)"><img class="o-carte" data-carte="libellule" alt=""><span class="o-txt"><span class="o-t">Classique</span><span class="o-d">Crée un code et invite un ami</span></span><svg class="o-fl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>

@@ -3,24 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0c0b0e">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/app/icone-192.png">
+  <link rel="apple-touch-icon" href="images/app/icone-apple-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>JDC · Boutique</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/da.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/terrains.css">
+  <link rel="stylesheet" href="css/boutique.css">
 </head>
-<body class="page app bientot-page" data-page="boutique">
+<body class="page app" data-page="boutique">
   <div class="fond"></div>
   <nav id="nav" data-page="boutique"></nav>
 
-  <main class="contenu etroit">
-    <header class="titre-page"><div><h1>Boutique</h1><p>Bientôt ici : des packs, des dos de cartes et des avatars.</p></div></header>
-    <section class="bientot">
-      <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h16l-1.2 10a1.5 1.5 0 0 1-1.5 1.3H6.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M8.5 9.5V7a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
-      <h2>Bientôt</h2>
-      <p>Cet onglet arrive dans une prochaine mise à jour.</p>
-      <a class="btn plein" href="index.html">Retour au jeu</a>
-    </section>
+  <main class="contenu" id="boutique">
+    <header class="titre-page">
+      <div><h1>Boutique</h1><p>Des effets de terrain pour ton côté du tapis. Ton adversaire les voit en face de lui.</p></div>
+      <div class="solde" id="solde" title="Tes gemmes"><span class="gemme-ico"></span><b>…</b><small>gemmes</small></div>
+    </header>
+    <p class="gagner"><span class="gemme-ico"></span>+50 gemmes avec la partie guidée (onglet Défis) · +5 gemmes par victoire en Classé</p>
+    <section class="rayon" id="effets"></section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -30,5 +37,7 @@
   <script src="js/collection.js"></script>
   <script src="js/effets.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/terrains.js"></script>
+  <script src="js/boutique.js"></script>
 </body>
 </html>

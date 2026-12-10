@@ -405,3 +405,6 @@
 .elo-fin { font-size: 16px; color: var(--doux); }
 .elo-fin b { font-family: var(--titre); font-size: 28px; margin-right: 6px; display: inline-block; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
 .elo-fin b.plus { color: var(--soin); text-shadow: 0 0 18px rgba(123,227,166,.5); } .elo-fin b.moins { color: #ff8a7a; }
+
+/* zoom au survol dans les fenêtres de choix (remplaçante, capacité, cible) */
+#zoom.dans-voile { z-index: 5; }

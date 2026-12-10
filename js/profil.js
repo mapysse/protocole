@@ -95,9 +95,10 @@
     try { const r = await rpc('mes_stats'); if (r && r[0]) s = r[0]; } catch { /* script 4 pas encore lancé */ }
     const nbDecks = (await Decks.mes().catch(() => [])).length;
     let e = null; try { e = (await sb.from('profils').select('elo').eq('id', cpt.id).maybeSingle()).data; } catch {}
+    let gm = null; try { gm = (await sb.from('profils').select('gemmes').eq('id', cpt.id).maybeSingle()).data; } catch { /* script 7 pas encore lancé */ }
     const def = s.jouees - s.victoires - s.egalites, taux = s.jouees ? Math.round(100 * s.victoires / s.jouees) : 0;
     el.innerHTML = `<div class="anneau" style="--p:${taux}"><b>${taux}<small>%</small></b><span>victoires</span></div>
-      <div class="chiffres"><div><b>${s.jouees}</b><small>parties</small></div><div><b class="v">${s.victoires}</b><small>gagnées</small></div><div><b class="d">${def}</b><small>perdues</small></div><div><b>${s.egalites}</b><small>égalités</small></div><div><b>${nbDecks}</b><small>decks</small></div>${e && e.elo != null ? `<div><b class="elo">${e.elo}</b><small>Elo</small></div>` : ''}</div>`;
+      <div class="chiffres"><div><b>${s.jouees}</b><small>parties</small></div><div><b class="v">${s.victoires}</b><small>gagnées</small></div><div><b class="d">${def}</b><small>perdues</small></div><div><b>${s.egalites}</b><small>égalités</small></div><div><b>${nbDecks}</b><small>decks</small></div>${e && e.elo != null ? `<div><b class="elo">${e.elo}</b><small>Elo</small></div>` : ''}${gm && gm.gemmes != null ? `<div><b class="gemmes">${gm.gemmes}</b><small>gemmes</small></div>` : ''}</div>`;
   }
 
   function brancher() {

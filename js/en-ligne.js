@@ -156,6 +156,10 @@ const EnLigne = (() => {
     const { data: profils } = await sb.from('profils').select('id, pseudo').in('id', [part.joueur1, part.joueur2]);
     noms = [part.joueur1, part.joueur2].map(j => (profils.find(p => p.id === j) || {}).pseudo || 'Adversaire');
 
+    // Effets de terrain équipés (boutique) : le mien de mon côté, celui de l'adversaire en face
+    const effets = typeof Terrains !== 'undefined' ? await Terrains.effetsDe([part.joueur1, part.joueur2]).catch(() => ({})) : {};
+    const terrains = [effets[part.joueur1] || null, effets[part.joueur2] || null];
+
     G = await construire(part);
     ecouter();
 
@@ -177,7 +181,7 @@ const EnLigne = (() => {
     }
 
     Plateau.demarrer(G, {
-      moi: MOI,
+      moi: MOI, terrains,
       envoyer, choixDistant, choixDejaFait, envoyerChoix, avantResolution, apresResolution,
       preparerAdversaire: () => { if (pretsAdv.has(part.tour)) Plateau.adversairePret(); },
       reprise,
@@ -194,7 +198,8 @@ const EnLigne = (() => {
           const d = p && p.etat && p.etat.elo ? p.etat.elo[MOI ? 'j2' : 'j1'] : null;
           if (d != null) {
             const { data } = await sb.from('profils').select('elo').eq('id', uid).maybeSingle();
-            ligne.innerHTML = `<b class="${d >= 0 ? 'plus' : 'moins'}">${d >= 0 ? '+' : ''}${d} Elo</b>${data ? ` · ${data.elo} au total` : ''}`;
+            const gm = p.etat.gemmes ? p.etat.gemmes[MOI ? 'j2' : 'j1'] : 0;   // +5 gemmes pour une victoire (script 08)
+            ligne.innerHTML = `<b class="${d >= 0 ? 'plus' : 'moins'}">${d >= 0 ? '+' : ''}${d} Elo</b>${data ? ` · ${data.elo} au total` : ''}${gm ? ` · <b class="gemmes-gain">+${gm} gemmes</b>` : ''}`;
             return;
           }
           await pause(1000);

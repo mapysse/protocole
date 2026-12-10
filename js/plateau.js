@@ -81,7 +81,7 @@ const Plateau = (() => {
     d.innerHTML = `<div class="tilt"><div class="face"><img alt=""></div><div class="dos"><div class="dos-carte"><div class="sigle">JDC</div></div></div><div class="reflet"></div></div>`;
     d.dataset.key = key;
     d.addEventListener('mousemove', inclinaison);
-    d.addEventListener('mouseleave', () => { montrerCiblesTheoriques(null); d.style.removeProperty('--rx'); d.style.removeProperty('--ry'); if (d._leve) { d._leve = false; appliquer(d, d._spec, false); } });
+    d.addEventListener('mouseleave', () => { zoomQuitte(); montrerCiblesTheoriques(null); d.style.removeProperty('--rx'); d.style.removeProperty('--ry'); if (d._leve) { d._leve = false; appliquer(d, d._spec, false); } });
     d.addEventListener('mouseenter', () => { if (G && phase !== 'resolution') montrerCiblesTheoriques(d.dataset.key); if (d._spec?.img && !d._spec.cachee) { montrerZoom(d._spec.img, d._spec.envers, d.dataset.key); Effets.son.survol(); } if (d._spec?.leve) { d._leve = true; appliquer(d, d._spec, true); } });
     d.addEventListener('pointerdown', (e) => debutGlisse(e, d));
     $('#cartes').appendChild(d);
@@ -247,6 +247,7 @@ const Plateau = (() => {
     dessinerFleches();
     majColonne();
     majZoomChoisie();
+    if (opts.surMaj) opts.surMaj(plan, phase, G);
     // Soins / dégâts qui n'ont pas déjà été montrés
     for (const p of G.players) for (const c of p.creatures) {
       const avant = dmgVu.get(c.uid);
@@ -404,14 +405,16 @@ const Plateau = (() => {
     if (cle && cle[0] === 'k' && G) {
       const fiche = infosCapa(+cle.slice(1));
       z.classList.remove('active', 'epingle'); z.classList.toggle('infos', !!fiche);
-      z.innerHTML = `<img src="${img}" alt="">` + fiche; z.classList.add('on'); clearTimeout(z._t); z._t = setTimeout(zoomRetour, choisie ? 1500 : 4000);
+      z.innerHTML = `<img src="${img}" alt="">` + fiche; z.classList.add('on'); clearTimeout(z._t); /* reste affiché tant que la souris est sur la carte */
       return;
     }
     const infos = cle && cle[0] === 'c' && G ? infosCreature(+cle.slice(1)) : '';
     z.classList.remove('active'); z.classList.toggle('infos', !!infos);
-    z.innerHTML = (infos ? `<div class="zhaut">${infos.split('</div>')[0]}</div>` : '') + `<img src="${img}" class="${envers ? 'envers' : ''}" alt="">` + (infos ? infos.slice(infos.indexOf('</div>') + 6) : ''); z.classList.add('on'); z.classList.remove('epingle'); clearTimeout(z._t); z._t = setTimeout(zoomRetour, choisie ? 1500 : 4000); }
+    z.innerHTML = (infos ? `<div class="zhaut">${infos.split('</div>')[0]}</div>` : '') + `<img src="${img}" class="${envers ? 'envers' : ''}" alt="">` + (infos ? infos.slice(infos.indexOf('</div>') + 6) : ''); z.classList.add('on'); z.classList.remove('epingle'); clearTimeout(z._t); /* reste affiché tant que la souris est sur la carte */ }
   // Une carte choisie au clic reste dans le zoom tant qu'elle n'est pas posée
   let zoomRef = null;
+  // la souris quitte la carte : le zoom part peu après (sauf si elle passe sur une autre carte)
+  function zoomQuitte() { const z = $('#zoom'); if (z.classList.contains('active')) return; clearTimeout(z._t); z._t = setTimeout(zoomRetour, 250); }
   function zoomRetour() { const z = $('#zoom'); if (choisie) zoomChoisie(); else z.classList.remove('on', 'epingle'); }
   function zoomChoisie() {
     let spec = null; pieces.forEach(d => { if (d._spec && d._spec.ref === choisie && !spec) spec = d._spec; });
@@ -617,10 +620,12 @@ const Plateau = (() => {
   }
 
   // ---------- Décor fixe : emplacements dessinés ----------
+  // Effet de terrain équipé par chaque joueur (boutique) : opts.terrains = [effet du joueur 0, effet du joueur 1]
+  const terrain = (pi, cote) => typeof Terrains !== 'undefined' && opts.terrains ? Terrains.html(opts.terrains[pi], cote) : '';
   function decor() {
     const z = $('#emplacements'); z.innerHTML = '';
     const [tx, ty, tw, th] = L.tapis;
-    z.insertAdjacentHTML('beforeend', `<div id="tapis" style="width:${tw}px;height:${th}px;transform:${tf(tx, ty, tw, th, 0, 1, true)};--c-moi:${coul(MOI)};--c-adv:${coul(ADV)}"><div class="moitie adv"></div><div class="moitie moi"></div></div>`);
+    z.insertAdjacentHTML('beforeend', `<div id="tapis" style="width:${tw}px;height:${th}px;transform:${tf(tx, ty, tw, th, 0, 1, true)};--c-moi:${coul(MOI)};--c-adv:${coul(ADV)}"><div class="moitie adv">${terrain(ADV, 'adv')}</div><div class="moitie moi">${terrain(MOI, 'moi')}</div></div>`);
     const box = (x, y, [w, h], txt, cls = '', attrs = '') => z.insertAdjacentHTML('beforeend',
       `<div class="emplacement ${cls}" ${attrs} style="width:${w}px;height:${h}px;transform:${tf(x, y, w, h, 0, 1, true)}"><span>${txt}</span></div>`);
     for (const pi of [MOI, ADV]) {
@@ -650,7 +655,16 @@ const Plateau = (() => {
       v.innerHTML = `<div class="boite"><h2>${titre}</h2><p>Clique sur une carte.</p><div class="choix">${options.map((o, i) =>
         `<div class="option" data-i="${i}"><img src="${imgDe(o)}" alt="">${etiquette ? `<div class="etiquette">${etiquette(o)}</div>` : ''}</div>`).join('')}</div></div>`;
       document.body.appendChild(v);
-      v.querySelectorAll('.option').forEach(el => el.onclick = () => { Effets.son.pose(); v.remove(); res(options[+el.dataset.i]); });
+      // le zoom de gauche passe dans la fenêtre : survoler une carte l'affiche avec ses infos
+      const z = $('#zoom'), maison = z.parentNode;
+      v.appendChild(z); z.classList.add('dans-voile'); z.classList.remove('on');
+      v.querySelectorAll('.option').forEach(el => el.onmouseenter = () => {
+        const o = options[+el.dataset.i];
+        montrerZoom(imgDe(o), false, o && o.def ? 'c' + o.uid : o && o.cap ? 'k' + o.uid : null);
+        Effets.son.survol();
+      });
+      v.querySelectorAll('.option').forEach(el => el.onmouseleave = zoomQuitte);
+      v.querySelectorAll('.option').forEach(el => el.onclick = () => { Effets.son.pose(); z.classList.remove('on', 'dans-voile'); maison.appendChild(z); v.remove(); res(options[+el.dataset.i]); });
     });
   }
   function fenetreOuiNon(titre) {
@@ -787,7 +801,8 @@ const Plateau = (() => {
     phase = 'programmation';
     maj();
     await Effets.bandeau(`TOUR ${G.turn + 1}`, coul(MOI));
-    if (phase === 'programmation') lancerChrono();
+    const sansChrono = typeof opts.sansChrono === 'function' ? opts.sansChrono(G) : !!opts.sansChrono;
+    if (phase === 'programmation' && !sansChrono) lancerChrono();
     if (opts.preparerAdversaire) opts.preparerAdversaire(G);
     if (opts.autoMoi) setTimeout(pret, 2500);
   }
@@ -839,6 +854,8 @@ const Plateau = (() => {
 
   async function pret() {
     if (phase !== 'programmation') return;
+    // partie guidée : la carte attendue n'est pas posée
+    if (opts.verifier && !opts.autoMoi) { const m = opts.verifier(plan, G); if (m) { Effets.son.erreur(); aide(m); return; } }
     arreterChrono();
     phase = 'resolution';
     choisie = null;
@@ -912,5 +929,5 @@ const Plateau = (() => {
     if (opts.reprise) opts.reprise(G, { pret: () => { phase = 'programmation'; return pret(); } }); else nouveauTour();
   }
 
-  return { demarrer, echelle, adversairePret, maj: () => maj(), finDePartie: (msg) => { phase = 'fin'; if (msg) opts.messageFin = msg; document.querySelectorAll('.voile').forEach(v => v.remove()); finDePartie(); }, journal: ecrireJournal, nouveauTour: () => nouveauTour(), lignesTour: () => (G.log || []) };
+  return { demarrer, echelle, adversairePret, maj: () => maj(), finDePartie: (msg) => { phase = 'fin'; if (msg) opts.messageFin = msg; const z = $('#zoom'); if (z && z.closest('.voile')) { z.classList.remove('on', 'dans-voile'); $('#scene').appendChild(z); } document.querySelectorAll('.voile').forEach(v => v.remove()); finDePartie(); }, journal: ecrireJournal, nouveauTour: () => nouveauTour(), lignesTour: () => (G.log || []) };
 })();
