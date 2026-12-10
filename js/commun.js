@@ -60,11 +60,11 @@ function toast(txt, erreur = false) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
 }
 
-// ===== Partie guidée (onglet Défis) : faite ou pas, et ses 50 gemmes =====
+// ===== Parties guidées (onglet Défis) : faites ou pas, et leurs 25 gemmes =====
 // Gardée dans ce navigateur, et sur le profil Supabase quand on a une session (script 07 : tuto_fini, gemmes, finir_tuto).
 // Faite sans session : les gemmes sont données dès qu'un profil existe (au prochain chargement d'une page).
 const CLE_TUTO = 'jdc_tuto_fini';
-const GEMMES_TUTO = 50;
+const GEMMES_TUTO = 25;   // par partie guidée (scripts 07 et 10)
 async function tutoFait() {
   const local = !!localStorage.getItem(CLE_TUTO);
   const c = sb ? await compte().catch(() => null) : null;
@@ -74,6 +74,24 @@ async function tutoFait() {
   if (r.data.tuto_fini) { localStorage.setItem(CLE_TUTO, '1'); return true; }
   if (local) rpc('finir_tuto').catch(() => {});   // faite avant d'avoir un profil : on donne les gemmes maintenant
   return local;
+}
+// Partie guidée 2 (script 10 : tuto2_fini, finir_tuto2) : 25 gemmes aussi, une seule fois
+const CLE_TUTO2 = 'jdc_tuto2_fini';
+async function tuto2Fait() {
+  const local = !!localStorage.getItem(CLE_TUTO2);
+  const c = sb ? await compte().catch(() => null) : null;
+  if (!c) return local;
+  const r = await sb.from('profils').select('tuto2_fini').eq('id', c.id).maybeSingle();
+  if (r.error || !r.data) return local;
+  if (r.data.tuto2_fini) { localStorage.setItem(CLE_TUTO2, '1'); return true; }
+  if (local) rpc('finir_tuto2').catch(() => {});
+  return local;
+}
+async function marquerTuto2Fait() {
+  localStorage.setItem(CLE_TUTO2, '1');
+  const c = sb ? await compte().catch(() => null) : null;
+  if (!c) return null;
+  try { return await rpc('finir_tuto2'); } catch { return null; }
 }
 // Renvoie le total de gemmes du joueur, ou null sans profil
 async function marquerTutoFait() {

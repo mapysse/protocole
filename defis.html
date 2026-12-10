@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/da.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/tuto.css">
+  <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body class="page app" data-page="defis">
   <div class="fond"></div>
@@ -25,9 +26,17 @@
     <section class="defi-guide">
       <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3 3 0 0 0 7.4 10.5M17 6h2.5v1.5a3 3 0 0 1-2.9 3"/><path d="M12 13.5V17M8.5 20.5h7l-.8-3.5H9.3z"/></svg></div>
       <div>
-        <h2>Partie guidée <span class="defi-etat" id="tuto-etat">À faire</span><span class="defi-gain"><span class="gemme-ico"></span>50 gemmes</span></h2>
-        <p>Une première partie contre le bot, pas à pas : poser une capacité, choisir le sens, la Garde, l'Ordre et le Changement.</p>
+        <h2>Partie guidée 1 <span class="defi-etat" id="tuto-etat">À faire</span><span class="defi-gain"><span class="gemme-ico"></span>25 gemmes</span></h2>
+        <p>Les bases, en 2 tours contre le bot : poser une capacité, viser en face ou en biais, gauche et droite, la Vitesse.</p>
         <a class="btn plein" id="tuto-lancer" href="partie.html?tuto">Lancer la partie guidée</a>
+      </div>
+    </section>
+    <section class="defi-guide second">
+      <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="8" height="12" rx="1.5" transform="rotate(-8 8 11)"/><rect x="11" y="6" width="8" height="12" rx="1.5" transform="rotate(8 15 12)"/><path d="M15 10.5v3M13.5 12h3"/></svg></div>
+      <div>
+        <h2>Partie guidée 2 <span class="defi-etat" id="tuto2-etat">À faire</span><span class="defi-gain"><span class="gemme-ico"></span>25 gemmes</span></h2>
+        <p>Les cartes de base, en 3 tours : l'Ordre pour rejouer une capacité, la Garde pour se protéger, le Changement pour mettre une créature à l'abri.</p>
+        <a class="btn" id="tuto2-lancer" href="partie.html?tuto=2">Lancer la partie guidée 2</a>
       </div>
     </section>
     <div class="defis-bientot">Défis du jour et de la semaine, avec récompenses : bientôt.</div>
@@ -42,13 +51,20 @@
   <script src="js/nav.js"></script>
   <script>
     // Tant que la partie guidée n'est pas faite : une fenêtre y invite
+    // Partie guidée 2 : faite ou pas
+    tuto2Fait().catch(() => false).then(fait2 => {
+      const e2 = document.getElementById('tuto2-etat');
+      e2.textContent = fait2 ? 'Terminée' : 'À faire'; e2.classList.toggle('fait', fait2);
+      if (fait2) document.getElementById('tuto2-lancer').textContent = 'Rejouer la partie guidée 2';
+      else tutoFait().catch(() => false).then(fait => { if (fait) document.getElementById('tuto2-lancer').classList.add('plein'); });
+    });
     tutoFait().catch(() => false).then(fait => {
       const etat = document.getElementById('tuto-etat');
       etat.textContent = fait ? 'Terminée' : 'À faire'; etat.classList.toggle('fait', fait);
       if (fait) { document.getElementById('tuto-lancer').textContent = 'Rejouer la partie guidée'; document.getElementById('tuto-lancer').classList.remove('plein'); return; }
       const v = document.createElement('div'); v.className = 'voile';
       v.innerHTML = `<div class="boite tuto-boite"><small>Défis</small><h2>Première partie guidée</h2>
-        <div class="tuto-texte"><p>Avant de te lancer, joue une partie contre le bot, pas à pas. Environ 5 minutes.</p><p class="tuto-gain"><span class="gemme-ico"></span>+50 gemmes à la fin</p></div>
+        <div class="tuto-texte"><p>Avant de te lancer, joue 2 tours guidés contre le bot. Environ 3 minutes.</p><p class="tuto-gain"><span class="gemme-ico"></span>+25 gemmes à la fin</p></div>
         <div class="choix"><a class="btn plein" href="partie.html?tuto">Commencer</a><button class="btn" id="tuto-plus-tard">Plus tard</button></div></div>`;
       document.body.appendChild(v);
       v.querySelector('#tuto-plus-tard').onclick = () => v.remove();

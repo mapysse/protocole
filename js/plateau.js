@@ -526,6 +526,7 @@ const Plateau = (() => {
     gl = { d, s, x0: x, y0: y, bouge: false };
     window.addEventListener('pointermove', glisse);
     window.addEventListener('pointerup', finGlisse, { once: true });
+    window.addEventListener('pointercancel', finGlisse, { once: true });
   }
   function slotSous(x, y) {
     for (const pos of [0, 1]) { const [sx, sy, k] = ecran(...L.slot[0][pos]); if (Math.abs(x - sx) < 85 * k && Math.abs(y - sy) < 95 * k) return pos; }
@@ -592,15 +593,16 @@ const Plateau = (() => {
   function glisse(e) {
     if (!gl) return;
     const [x, y] = sceneXY(e);
-    if (!gl.bouge && Math.hypot(x - gl.x0, y - gl.y0) < 6) return;
+    if (!gl.bouge && Math.hypot(x - gl.x0, y - gl.y0) < (e.pointerType === 'touch' ? 30 : 6)) return;   // au doigt : un toucher bouge toujours un peu
     if (!gl.bouge) { gl.bouge = true; $('#scene').classList.add('en-glisse'); gl.d.classList.add('glisse'); gl.d._leve = false; surligner(gl.s.ref); }
-    gl.d.style.transform = tf(x, y, gl.s.w, gl.s.h, (x - gl.x0) * .02, 1.1, false);
+    gl.d.style.transform = tf(x, y - (e.pointerType === 'touch' ? 110 : 0), gl.s.w, gl.s.h, (x - gl.x0) * .02, 1.1, false);   // au doigt : la carte reste visible au-dessus du doigt
     const pos = slotSous(x, y);
     surligner(gl.s.ref, pos);
     gl.sens = guide(gl.s.ref, pos, x);
   }
   function finGlisse(e) {
     window.removeEventListener('pointermove', glisse);
+    window.removeEventListener('pointerup', finGlisse); window.removeEventListener('pointercancel', finGlisse);
     if (!gl) return;
     const { d, s, bouge, sens } = gl; gl = null;
     d.classList.remove('glisse'); $('#scene').classList.remove('en-glisse');
@@ -645,7 +647,7 @@ const Plateau = (() => {
       box(...L.pioche[V(pi)], T.PILE, 'Pioche', 'pioche ' + hc);
     }
     // clic sur un emplacement avec une carte sélectionnée
-    z.querySelectorAll('[data-slot]').forEach(e => e.addEventListener('click', () => { if (choisie && phase === 'programmation') { placer(choisie, +e.dataset.slot, clicSens || undefined); surligner(null); } }));
+    z.querySelectorAll('[data-slot]').forEach(e => e.addEventListener('click', (ev) => { if (choisie && phase === 'programmation') { if (ev.pointerType === 'touch' || !clicSens) clicSens = guide(choisie, +e.dataset.slot, sceneXY(ev)[0]); placer(choisie, +e.dataset.slot, clicSens || undefined); surligner(null); } }));
   }
 
   // ---------- Fenêtre de choix (remplaçante, Bric-à-brac, Phalène…) ----------
@@ -910,14 +912,18 @@ const Plateau = (() => {
 
   // ---------- Mise à l'échelle ----------
   function echelle() {
-    const s = Math.min(innerWidth / 1600, innerHeight / 900);
+    // taille réelle de l'écran (sur téléphone, innerWidth peut être faussé par ce qui dépasse)
+    const vv = window.visualViewport, w = vv ? vv.width : document.documentElement.clientWidth, h = vv ? vv.height : document.documentElement.clientHeight;
+    const s = Math.min(w / 1600, h / 900);
     $('#scene').style.transform = `translate(-50%, -50%) scale(${s})`;
+    document.body.classList.toggle('petit-ecran', s < .62);   // téléphone : textes et boutons du plateau agrandis (css/mobile.css)
   }
 
   function demarrer(g, options) {
     G = g; opts = options;
     MOI = options.moi || 0; ADV = 1 - MOI;
     decor(); echelle(); addEventListener('resize', echelle);
+    if (window.visualViewport) visualViewport.addEventListener('resize', echelle);
     $('#pret').onclick = pret;
     $('#son').onclick = () => { $('#son').classList.toggle('coupe', Effets.basculerSon()); };
     $('#son').classList.toggle('coupe', Effets.estMuet());

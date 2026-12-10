@@ -1,0 +1,143 @@
+/* ===== Téléphone et tablette : chargé en dernier sur toutes les pages ===== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { -webkit-tap-highlight-color: transparent; }
+
+/* ---------------------------------------------------------------------
+   1. Plateau (partie.html) : la scène 1600 × 900 est réduite à l'écran
+   --------------------------------------------------------------------- */
+html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; }
+#scene { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#scene img { -webkit-user-drag: none; }
+
+/* Écran trop petit (scène réduite à moins de 62 %) : on agrandit ce qui doit se lire ou se toucher */
+.petit-ecran .outils { zoom: 2; top: 10px; left: 10px; }
+.petit-ecran #legende span { zoom: 1.9; }
+.petit-ecran .aide { zoom: 1.8; bottom: 92px; }
+.petit-ecran .plaque { zoom: 1.45; }
+.petit-ecran .plaque.adv { top: 8px; right: 8px; }
+.petit-ecran .plaque.moi { left: 8px; bottom: 8px; }
+.petit-ecran .piece .pv, .petit-ecran .piece .badge-garde { zoom: 1.5; }
+.petit-ecran #zoom { zoom: 1.45; left: 14px; top: 76px; }
+.petit-ecran #zoom.infos { top: 76px; }
+.petit-ecran #pose-guide { zoom: 1.5; }
+.petit-ecran .ciblage { zoom: 1.4; }
+.petit-ecran #tiroir { zoom: 1.7; top: 46px; left: 10px; height: 470px; }
+.petit-ecran #action { zoom: 1.25; right: 14px; bottom: 14px; }
+
+/* Téléphone tenu en hauteur : on demande de le tourner */
+#tourner { display: none; }
+@media (orientation: portrait) and (max-width: 760px) {
+  html:has(#scene) #tourner { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 30px; text-align: center;
+    background: radial-gradient(ellipse at center, #1d1922, #08070a 75%); color: var(--texte); }
+  #tourner .tel { width: 64px; height: 110px; border-radius: 14px; border: 3px solid var(--or); position: relative; animation: tourneTel 2.4s cubic-bezier(.5,0,.3,1) infinite; box-shadow: 0 0 40px rgba(233,194,122,.3); }
+  #tourner .tel::after { content: ''; position: absolute; left: 50%; bottom: 8px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--or); }
+  #tourner b { font-family: var(--titre); font-size: 28px; letter-spacing: .04em; text-transform: uppercase; color: #fff6e6; }
+  #tourner p { margin: 0; color: var(--doux); max-width: 300px; line-height: 1.45; }
+}
+@keyframes tourneTel { 0%, 20% { transform: rotate(0); } 50%, 75% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+
+/* Fenêtres par-dessus le plateau (choix, fin de partie, équipe) sur un écran bas */
+@media (max-height: 560px), (max-width: 760px) {
+  .voile { overflow-y: auto; place-items: start center; padding: 12px 0; }
+  .boite { padding: 14px 16px; max-width: 100vw; }
+  .boite h2 { font-size: 26px; }
+  .boite p { margin-bottom: 12px; font-size: 14px; }
+  .fin h2 { font-size: 64px; }
+  .types { flex-wrap: wrap; justify-content: center; }
+  .boite.equipe { margin: 0 !important; }
+  .boite.equipe .types button { width: 112px !important; font-size: 15px !important; padding: 10px 6px !important; }
+  .boite.equipe .choix { flex-wrap: wrap; justify-content: center; }
+  .boite.equipe .choix .option { width: 96px !important; }
+  .boite.equipe .pioche-apercu img { width: 26px !important; }
+  .boite.equipe.draft { max-width: 100vw !important; }
+  .draft-decks { flex-wrap: wrap; justify-content: center; }
+  .zoom-equipe { display: none !important; }
+}
+
+/* ---------------------------------------------------------------------
+   2. Pages du menu
+   --------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  /* Barre du bas : pleine largeur, défilable, icônes + petits libellés */
+  .dock { left: 0; right: 0; bottom: 0; transform: none; border-radius: 22px 22px 0 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 0;
+    overflow-x: auto; scrollbar-width: none; justify-content: flex-start; animation: none; }
+  .dock::-webkit-scrollbar { display: none; }
+  .dock a { min-width: 68px; height: 52px; padding: 0 6px; flex: none; }
+  .dock a svg { width: 20px; height: 20px; }
+  .dock a span { font-size: 9px; letter-spacing: .04em; }
+  .dock-moi { flex-direction: column !important; gap: 3px !important; padding: 0 6px !important; }
+  .dock-moi .nav-nom { font-size: 9px !important; max-width: 60px; }
+  .nav-avatar { width: 24px; height: 24px; font-size: 11px; }
+  .dock-curseur { top: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); }
+  body.avec-dock .contenu { padding-bottom: 100px; }
+
+  .contenu, .contenu.large { padding: 22px 14px 100px; }
+  .titre-page { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+  .titre-page h1 { font-size: 36px; }
+  .titre-page p { font-size: 14px; }
+
+  /* Accueil */
+  .accueil { padding: 24px 14px 110px; justify-content: flex-start; }
+  .logo { font-size: 96px; }
+  .jouer-panneau { grid-template-columns: 1fr; gap: 8px; }
+  .option { min-height: 0; flex-wrap: nowrap; padding: 10px 12px; }
+  .o-t { font-size: 17px; }
+  .option.entrainement { flex-wrap: wrap; }
+  .rejoindre-code { flex-wrap: wrap; justify-content: center; }
+  .onglet small { display: none; }
+
+  /* Decks : une seule colonne, la liste des decks en haut */
+  .atelier { grid-template-columns: 1fr; gap: 16px; }
+  #liste-decks, #deck { position: static; max-height: none; overflow: visible; }
+  #liste-decks { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  #liste-decks > * { flex: none; }
+  #liste-decks .nouveau { width: auto; margin: 0; }
+  #liste-decks h4 { display: none; }
+  .deck-ligne { width: 220px; }
+  #deck { padding: 16px 14px; }
+  .deck-tete { flex-wrap: wrap; }
+
+  /* Classeur, collection */
+  .grille, .collection .grille { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+  .v-loupe { opacity: 1; transform: none; }
+
+  /* Ouverture */
+  .ouv-grille { grid-template-columns: 1fr; }
+  .ouv-scene { min-height: 440px; padding: 24px 14px; }
+
+  /* Règles : sans le sommaire, en une colonne */
+  .regles { grid-template-columns: 1fr; }
+  .sommaire { display: none; }
+  .trio { grid-template-columns: 1fr; }
+  .duo { grid-template-columns: 1fr; }
+  .bloc-regle { padding: 18px 16px !important; }
+  .bloc-regle .num { position: static; display: block; font-size: 26px; margin-bottom: 6px; }
+
+  /* Profil */
+  .blocs { grid-template-columns: 1fr; }
+  .profil-tete { flex-wrap: wrap; justify-content: center; text-align: center; }
+  .profil-tete .stats { width: 100%; justify-content: center; flex-wrap: wrap; }
+
+  /* Boutique, classement */
+  .solde { padding: 8px 16px 8px 14px; } .solde b { font-size: 24px; }
+  .grille-effets { grid-template-columns: 1fr; }
+  .mini-tapis { width: min(300px, 80vw); }
+  .podium { gap: 8px; }
+}
+
+/* Téléphone en paysage : peu de hauteur */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dock { bottom: 6px; padding: 4px; }
+  .dock a { height: 42px; min-width: 64px; padding: 0 8px; }
+  .dock a svg { width: 18px; height: 18px; }
+  .dock a span { font-size: 9px; }
+  .dock-moi .nav-nom { display: none; }
+  .nav-avatar { width: 26px; height: 26px; }
+  .dock-curseur { top: 4px; bottom: 4px; }
+  body.avec-dock .contenu { padding-bottom: 80px; }
+  .contenu, .contenu.large { padding-top: 18px; }
+  .titre-page h1 { font-size: 34px; }
+  .accueil { padding-top: 16px; padding-bottom: 80px; justify-content: flex-start; }
+  .logo { font-size: 64px; }
+  #liste-decks, #deck { max-height: calc(100vh - 100px); }
+}

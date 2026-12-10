@@ -42,6 +42,7 @@
 .defi-guide .btn { text-decoration: none; }
 .defi-etat { display: inline-block; margin-left: 10px; font-size: 12px; padding: 3px 10px; border-radius: 20px; vertical-align: middle; font-family: var(--sans); letter-spacing: 0; text-transform: none; border: 1px solid rgba(233,194,122,.5); color: var(--or); }
 .defi-etat.fait { border-color: rgba(123,227,166,.5); color: var(--soin); }
+.defi-guide.second { margin-top: 18px; border-color: rgba(233,194,122,.18); }
 .defis-bientot { margin-top: 18px; padding: 22px 32px; border-radius: 22px; border: 1px dashed var(--trait); color: var(--doux); text-align: center; }
 @media (max-width: 700px) { .defi-guide { flex-direction: column; text-align: center; } }
 

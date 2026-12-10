@@ -8,7 +8,7 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `classeur.html` : toutes les cartes, filtres, grande carte au clic
 - `decks.html` : mes decks + éditeur (4 créatures, 20 capacités, 2 exemplaires max)
 - `ouverture.html` : un pack de 5 cartes toutes les 6 h, avec l'animation d'ouverture
-- `defis.html` : la partie guidée (`partie.html?tuto`, code dans `js/tuto.js`), invitation tant qu'elle n'est pas faite
+- `defis.html` : parties guidées 1 (`partie.html?tuto`, les bases, +25 gemmes) et 2 (`partie.html?tuto=2`, les cartes de base, +25 gemmes, script SQL 10), code dans `js/tuto.js` ; chacune s'arrête dès ses objectifs atteints
 - `boutique.html` : effets de terrain à 50 gemmes (catalogue et dessins dans `js/terrains.js`, styles dans `css/terrains.css`, script SQL 08)
 - `classement.html` : classement du mode Classé, tous les joueurs (script SQL 09)
 - `profil.html` : pseudo, avatar, compte (e-mail + mot de passe), statistiques
@@ -32,6 +32,7 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `js/collection.js` : raretés (place de la carte dans sa famille), cartes possédées, packs, échanges, brillants. Pour changer la rareté d'une carte : `RANG_CREATURE` / `RANG_CAPACITE`, et la table `raretes` du script 06
 - `js/classeur.js`, `js/editeur.js`, `js/profil.js` : une par page
 - `css/app.css` : Classeur, Decks, Profil, barre de navigation
+- `css/mobile.css` : téléphone et tablette (chargé en dernier partout) ; le plateau se joue en paysage, textes agrandis quand l'écran est petit (classe `petit-ecran`)
 - `js/accueil.js`, `js/equipe.js`, `js/partie.js` : une par page
 - `images/` : cartes (cartes_V1) et plateau
 - `font/` : KH Interference (titres, licence d'essai à remplacer avant la mise en ligne publique)

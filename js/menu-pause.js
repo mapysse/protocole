@@ -90,5 +90,13 @@ const MenuPause = (() => {
   // Les boutons Son et Vitesse du plateau passent dans le menu : on garde les réglages en phase
   majBoutonsPlateau();
 
+  // Téléphone : au premier toucher, plein écran et paysage (Android). Sur iPhone, installer l'app sur l'écran d'accueil fait le même effet.
+  if (matchMedia('(pointer: coarse)').matches) document.addEventListener('pointerdown', function une() {
+    document.removeEventListener('pointerdown', une);
+    const el = document.documentElement;
+    if (document.fullscreenElement || !el.requestFullscreen) return;
+    el.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {});
+  });
+
   return { ouvrir, fermer };
 })();
