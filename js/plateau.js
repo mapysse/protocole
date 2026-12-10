@@ -179,14 +179,16 @@ const Plateau = (() => {
       for (let i = 0; i < nb; i++) { const [x, y] = L.pioche[V(pi)]; out.push({ key: `pioche${pi}-${i}`, cachee: true, x: x - i * 2, y: y - i * 3, w: T.PILE[0], h: T.PILE[1], z: 30 + i, sol: true }); }
       // Main de capacités
       const enMain = p.hand.filter(k => !(pi === MOI && plan.some(pl => pl && pl.ref === 'k:' + k.uid)) && !(adv && planAdv.some(pl => pl && pl.k === k)));
-      const n = enMain.length, [mx, my] = L.main[V(pi)];
+      const n = enMain.length, [mx0, my0] = L.main[V(pi)];
+      // téléphone : pas de survol pour lever la main, on la montre donc en entier, un peu plus grande
+      const tel = !adv && document.body.classList.contains('petit-ecran'), my = tel ? 796 : my0, mx = tel ? 990 : mx0, scMain = tel ? 1.08 : 1;
       const esp = adv ? Math.min(60, 380 / Math.max(1, n)) : Math.min(104, 620 / Math.max(1, n));
       enMain.forEach((k, i) => {
         const m = i - (n - 1) / 2;
         const s = { key: 'k' + k.uid, x: mx + m * esp, y: my + (adv ? -1 : 1) * m * m * 2.6, w: T.MAIN[0], h: T.MAIN[1], rot: (adv ? -1 : 1) * m * 3.6 + (adv ? 180 : 0), z: 100 + i,
-          sc: adv ? .62 : 1, depuis: { x: L.pioche[V(pi)][0], y: L.pioche[V(pi)][1], sol: true } };
+          sc: adv ? .62 : scMain, depuis: { x: L.pioche[V(pi)][0], y: L.pioche[V(pi)][1], sol: true } };
         if (adv) Object.assign(s, { img: imageDe(k.cap.id), cachee: true });
-        else Object.assign(s, vueCarteCap(k, pi), { interactive: phase === 'programmation', leve: { y: 760, sc: 1.3 } });
+        else Object.assign(s, vueCarteCap(k, pi), { interactive: phase === 'programmation', leve: tel ? { y: 700, sc: 1.5 } : { y: 760, sc: 1.3 } });
         out.push(s);
       });
     }
@@ -201,9 +203,9 @@ const Plateau = (() => {
       if (o.type === 'garde') { gardeVue++; indispo = gardeVue > gardesLibres - plan.filter(pl => pl && pl.action.type === 'garde').length + (0); }
       if (o.type === 'order') { const c = pm.active[o.pos]; indispo = !c || !c.slots[o.side]; }
       if (o.type === 'switch') indispo = !reserve(pm).length;
-      const m = i - 3;
-      out.push({ key: 'ob' + MOI + o.id, img: imageDe(o.id), ref: 'ob:' + o.id, x: L.obl[0] + m * 38, y: L.obl[1] + m * m * 2, w: T.OBL[0], h: T.OBL[1], rot: m * 4.5, z: 200 + i,
-        interactive: phase === 'programmation', indispo, leve: { y: 770, sc: 1.5 } });
+      const m = i - 3, tel = document.body.classList.contains('petit-ecran');
+      out.push({ key: 'ob' + MOI + o.id, img: imageDe(o.id), ref: 'ob:' + o.id, x: L.obl[0] + (tel ? 150 : 0) + m * (tel ? 42 : 38), y: (tel ? 800 : L.obl[1]) + m * m * (tel ? 1.2 : 2), w: T.OBL[0], h: T.OBL[1], rot: m * 4.5, z: 200 + i,
+        sc: tel ? 1.18 : 1, interactive: phase === 'programmation', indispo, leve: tel ? { y: 720, sc: 1.9 } : { y: 770, sc: 1.5 } });
     });
     // Cartes jouées (emplacements « carte jouée »)
     plan.forEach((pl, pos) => {
@@ -916,7 +918,9 @@ const Plateau = (() => {
     const vv = window.visualViewport, w = vv ? vv.width : document.documentElement.clientWidth, h = vv ? vv.height : document.documentElement.clientHeight;
     const s = Math.min(w / 1600, h / 900);
     $('#scene').style.transform = `translate(-50%, -50%) scale(${s})`;
+    const avant = document.body.classList.contains('petit-ecran');
     document.body.classList.toggle('petit-ecran', s < .62);   // téléphone : textes et boutons du plateau agrandis (css/mobile.css)
+    if (G && avant !== (s < .62)) maj();
   }
 
   function demarrer(g, options) {

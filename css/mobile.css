@@ -12,7 +12,7 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
 /* Écran trop petit (scène réduite à moins de 62 %) : on agrandit ce qui doit se lire ou se toucher */
 .petit-ecran .outils { zoom: 2; top: 10px; left: 10px; }
 .petit-ecran #legende span { zoom: 1.9; }
-.petit-ecran .aide { zoom: 1.8; bottom: 92px; }
+.petit-ecran .aide { zoom: 1.6; bottom: auto; top: 244px; }   /* sur la ligne du milieu, là où rien ne se cache */
 .petit-ecran .plaque { zoom: 1.45; }
 .petit-ecran .plaque.adv { top: 8px; right: 8px; }
 .petit-ecran .plaque.moi { left: 8px; bottom: 8px; }
@@ -52,6 +52,18 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
   .boite.equipe.draft { max-width: 100vw !important; }
   .draft-decks { flex-wrap: wrap; justify-content: center; }
   .zoom-equipe { display: none !important; }
+  /* choix du deck : une rangée qu'on fait glisser, tuiles plus petites */
+  .decks-choix { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 32px); margin: 0 auto 12px; padding: 6px 4px 8px; }
+  .decks-choix::-webkit-scrollbar { display: none; }
+  .deck-tuile { flex: none; width: 132px; padding: 50px 10px 10px; border-radius: 14px; }
+  .deck-tuile .dt-eventail { transform: scale(.8); transform-origin: 50% 0; }
+  .deck-tuile .dt-nom { font-size: 13px; }
+  .deck-tuile:hover:not(:disabled) { transform: none; }
+  .deck-tuile.modifier { width: 110px; font-size: 12px; }
+  .archetype { font-size: 12.5px; padding: 8px 12px !important; margin: 0 auto 10px !important; }
+  .pioche-apercu { margin-top: 36px; }
+  .retour-menu { top: 8px; left: 8px; padding: 7px 12px !important; font-size: 13px !important; }
+  .boite.equipe h2 { margin-top: 30px; }
 }
 
 /* ---------------------------------------------------------------------
@@ -74,17 +86,6 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
   .rejoindre-code { flex-wrap: wrap; justify-content: center; }
   .onglet small { display: none; }
 
-  /* Decks : une seule colonne, la liste des decks en haut */
-  .atelier { grid-template-columns: 1fr; gap: 16px; }
-  #liste-decks, #deck { position: static; max-height: none; overflow: visible; }
-  #liste-decks { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-  #liste-decks > * { flex: none; }
-  #liste-decks .nouveau { width: auto; margin: 0; }
-  #liste-decks h4 { display: none; }
-  .deck-ligne { width: 220px; }
-  #deck { padding: 16px 14px; }
-  .deck-tete { flex-wrap: wrap; }
-
   /* Classeur, collection */
   .grille, .collection .grille { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
   .v-loupe { opacity: 1; transform: none; }
@@ -92,14 +93,6 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
   /* Ouverture */
   .ouv-grille { grid-template-columns: 1fr; }
   .ouv-scene { min-height: 440px; padding: 24px 14px; }
-
-  /* Règles : sans le sommaire, en une colonne */
-  .regles { grid-template-columns: 1fr; }
-  .sommaire { display: none; }
-  .trio { grid-template-columns: 1fr; }
-  .duo { grid-template-columns: 1fr; }
-  .bloc-regle { padding: 18px 16px !important; }
-  .bloc-regle .num { position: static; display: block; font-size: 26px; margin-bottom: 6px; }
 
   /* Profil */
   .blocs { grid-template-columns: 1fr; }
@@ -113,13 +106,42 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
   .podium { gap: 8px; }
 }
 
+/* Decks et règles : une colonne sur téléphone, portrait comme paysage */
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  /* Decks : une seule colonne, la liste des decks en haut */
+  .atelier { grid-template-columns: 1fr; gap: 16px; }
+  #liste-decks, #deck { position: static; max-height: none; overflow: visible; }
+  #liste-decks { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  #liste-decks > * { flex: none; }
+  #liste-decks .nouveau { width: auto; margin: 0; }
+  #liste-decks h4 { display: none; }
+  .deck-ligne { width: 220px; }
+  #liste-decks > .vide-liste { flex: 1 1 160px; min-width: 150px; margin: 0; align-self: center; }
+  #deck { padding: 16px 14px; }
+  .deck-tete { flex-wrap: wrap; }
+
+
+  /* Règles : sans le sommaire, en une colonne */
+  .regles { grid-template-columns: minmax(0, 1fr); }
+  .regles-corps, .bloc-regle { min-width: 0; }
+  .cartes-base { gap: 6px; }
+  .cartes-base img { flex: 1 1 0; min-width: 0; width: auto; max-width: 92px; }
+  .sommaire { display: none; }
+  .trio { grid-template-columns: 1fr; }
+  .duo { grid-template-columns: 1fr; }
+  .bloc-regle { padding: 18px 16px !important; }
+  .bloc-regle .num { position: static; display: block; font-size: 26px; margin-bottom: 6px; }
+
+}
+
 /* Téléphone en paysage : peu de hauteur */
 @media (max-height: 500px) and (orientation: landscape) {
   .contenu, .contenu.large { padding-top: 18px; }
   .titre-page h1 { font-size: 34px; }
   .accueil { padding-top: 16px; padding-bottom: 80px; justify-content: flex-start; }
   .logo { font-size: 64px; }
-  #liste-decks, #deck { max-height: calc(100vh - 100px); }
+  /* le décor de cartes de l'accueil passerait sur les boutons */
+  .table3d { display: none; }
 }
 
 /* ---------------------------------------------------------------------
@@ -166,3 +188,9 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
   body.avec-dock .accueil { padding-top: calc(72px + env(safe-area-inset-top)); padding-bottom: 40px; }
 }
 body.integre #barre-mobile, body.integre #menu-voile { display: none !important; }
+
+/* Parties guidées sur téléphone : bulle lisible, en haut à gauche (côté adverse, loin de tes cartes) */
+.petit-ecran #tuto-bulle, .petit-ecran #tuto-bulle.visite { zoom: 2.1; left: 6px; right: auto; top: 46px; width: 300px; padding: 10px 13px 9px; }
+.petit-ecran #tuto-bulle h3 { margin: 3px 0 6px; font-size: 16px; }
+.petit-ecran #tuto-bulle li:not(.courante), .petit-ecran .tuto-astuce { display: none; }   /* seulement l'étape en cours */
+.petit-ecran .visite-nav { margin-top: 8px; }
