@@ -81,8 +81,8 @@ const Plateau = (() => {
     d.innerHTML = `<div class="tilt"><div class="face"><img alt=""></div><div class="dos"><div class="dos-carte"><div class="sigle">JDC</div></div></div><div class="reflet"></div></div>`;
     d.dataset.key = key;
     d.addEventListener('mousemove', inclinaison);
-    d.addEventListener('mouseleave', () => { d.style.removeProperty('--rx'); d.style.removeProperty('--ry'); if (d._leve) { d._leve = false; appliquer(d, d._spec, false); } });
-    d.addEventListener('mouseenter', () => { if (d._spec?.img && !d._spec.cachee) { montrerZoom(d._spec.img, d._spec.envers, d.dataset.key); Effets.son.survol(); } if (d._spec?.leve) { d._leve = true; appliquer(d, d._spec, true); } });
+    d.addEventListener('mouseleave', () => { montrerCiblesTheoriques(null); d.style.removeProperty('--rx'); d.style.removeProperty('--ry'); if (d._leve) { d._leve = false; appliquer(d, d._spec, false); } });
+    d.addEventListener('mouseenter', () => { if (G && phase !== 'resolution') montrerCiblesTheoriques(d.dataset.key); if (d._spec?.img && !d._spec.cachee) { montrerZoom(d._spec.img, d._spec.envers, d.dataset.key); Effets.son.survol(); } if (d._spec?.leve) { d._leve = true; appliquer(d, d._spec, true); } });
     d.addEventListener('pointerdown', (e) => debutGlisse(e, d));
     $('#cartes').appendChild(d);
     pieces.set(key, d);
@@ -147,7 +147,7 @@ const Plateau = (() => {
     for (const pi of [MOI, ADV]) {
       const p = G.players[pi], adv = pi === ADV;
       const garde = G.tour && phase === 'resolution' ? G.tour.guarded : new Set();
-      // Créatures actives et leurs capacités
+      // Créatures actives et leurs capacités (l'adversaire est assis en face : sa gauche est à ma droite)
       p.active.forEach((c, pos) => {
         if (!c) return;
         const [x, y] = L.cre[V(pi)][pos];
@@ -156,7 +156,7 @@ const Plateau = (() => {
         for (const side of ['G', 'D']) {
           const k = c.slots[side]; if (!k) continue;
           const envers = (adv ? 1 : 0) ^ (k.sens === 'biais' ? 1 : 0);
-          out.push({ key: 'k' + k.uid, ...vueCarteCap(k, pi), envers: !!envers, x: x + (side === 'G' ? -L.capDX : L.capDX), y: L.capY[V(pi)], w: T.CAP[0], h: T.CAP[1], rot: envers ? 180 : 0, z: 10, sol: true });
+          out.push({ key: 'k' + k.uid, ...vueCarteCap(k, pi), envers: !!envers, x: x + (side === 'G' ? -1 : 1) * (adv ? -1 : 1) * L.capDX, y: L.capY[V(pi)], w: T.CAP[0], h: T.CAP[1], rot: envers ? 180 : 0, z: 10, sol: true });
         }
       });
       // Zone safe
@@ -360,6 +360,28 @@ const Plateau = (() => {
     }
     html += lignes.length ? `<div class="zcaps">${lignes.join('')}</div>` : `<div class="zcaps"><div class="zcap vide">Vitesse de base <b>${c.def.vit}</b> · aucune capacité posée</div></div>`;
     return html;
+  }
+  // Survol d'une créature adverse (ou d'une de ses capacités) : qui ses capacités viseraient, en l'état
+  function montrerCiblesTheoriques(cle) {
+    document.querySelectorAll('.piece.visee-th').forEach(d => { d.classList.remove('visee-th'); const t = d.querySelector('.tag-visee'); if (t) t.remove(); });
+    if (!cle || !G) return;
+    const q = G.players[ADV], moi = G.players[MOI];
+    let porteur = null, seule = null;
+    if (cle[0] === 'c') porteur = q.active.find(c => c && c.uid === +cle.slice(1));
+    else if (cle[0] === 'k') for (const c of q.active) if (c) for (const sd of ['G', 'D']) if (c.slots[sd] && c.slots[sd].uid === +cle.slice(1)) { porteur = c; seule = sd; }
+    if (!porteur) return;
+    const pos = q.active.indexOf(porteur), parCible = new Map();
+    for (const sd of seule ? [seule] : ['G', 'D']) {
+      const k = porteur.slots[sd]; if (!k || NO_TARGET.includes(k.cap.id)) continue;
+      const t = moi.active[(k.sens || 'face') === 'face' ? pos : 1 - pos]; if (!t) continue;
+      if (!parCible.has(t.uid)) parCible.set(t.uid, []);
+      parCible.get(t.uid).push(k.cap.nom);
+    }
+    parCible.forEach((noms, uid) => {
+      const d = pieces.get('c' + uid); if (!d) return;
+      d.classList.add('visee-th');
+      d.querySelector('.tilt').insertAdjacentHTML('beforeend', `<div class="tag-visee">Visée par ${noms.join(' / ')}</div>`);
+    });
   }
   // Fiche d'une capacité (lisible même quand la carte est à l'envers sur le plateau)
   function infosCapa(uid) {
