@@ -23,6 +23,14 @@
 
   <main class="contenu etroit">
     <header class="titre-page"><div><h1>Défis</h1><p>Commence par la partie guidée. Les défis du jour et de la semaine arrivent bientôt.</p></div></header>
+    <section class="defi-guide second zero">
+      <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v14H6.5a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2H19v-4"/><path d="M9 8h6M9 11.5h4"/></svg></div>
+      <div>
+        <h2>Les règles en 1 minute <span class="defi-etat" id="tuto0-etat">À voir</span></h2>
+        <p>Une visite du plateau, sans jouer : le terrain, les créatures, les capacités, les cartes de base et l'objectif.</p>
+        <a class="btn" id="tuto0-lancer" href="partie.html?tuto=0">Voir les règles</a>
+      </div>
+    </section>
     <section class="defi-guide">
       <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3 3 0 0 0 7.4 10.5M17 6h2.5v1.5a3 3 0 0 1-2.9 3"/><path d="M12 13.5V17M8.5 20.5h7l-.8-3.5H9.3z"/></svg></div>
       <div>
@@ -51,6 +59,10 @@
   <script src="js/nav.js"></script>
   <script>
     // Tant que la partie guidée n'est pas faite : une fenêtre y invite
+    // Les règles en 1 minute : vues ou pas (dans ce navigateur)
+    const fait0 = !!localStorage.getItem('jdc_tuto0_fini'), e0 = document.getElementById('tuto0-etat');
+    e0.textContent = fait0 ? 'Vues' : 'À voir'; e0.classList.toggle('fait', fait0);
+    if (!fait0) document.getElementById('tuto0-lancer').classList.add('plein');
     // Partie guidée 2 : faite ou pas
     tuto2Fait().catch(() => false).then(fait2 => {
       const e2 = document.getElementById('tuto2-etat');
@@ -64,8 +76,8 @@
       if (fait) { document.getElementById('tuto-lancer').textContent = 'Rejouer la partie guidée'; document.getElementById('tuto-lancer').classList.remove('plein'); return; }
       const v = document.createElement('div'); v.className = 'voile';
       v.innerHTML = `<div class="boite tuto-boite"><small>Défis</small><h2>Première partie guidée</h2>
-        <div class="tuto-texte"><p>Avant de te lancer, joue 2 tours guidés contre le bot. Environ 3 minutes.</p><p class="tuto-gain"><span class="gemme-ico"></span>+25 gemmes à la fin</p></div>
-        <div class="choix"><a class="btn plein" href="partie.html?tuto">Commencer</a><button class="btn" id="tuto-plus-tard">Plus tard</button></div></div>`;
+        <div class="tuto-texte"><p>Avant de te lancer : les règles en 1 minute, puis 2 tours guidés contre le bot.</p><p class="tuto-gain"><span class="gemme-ico"></span>+25 gemmes à la fin</p></div>
+        <div class="choix"><a class="btn plein" href="partie.html?tuto${fait0 ? '' : '=0'}">${fait0 ? 'Commencer' : 'Voir les règles d\'abord'}</a><button class="btn" id="tuto-plus-tard">Plus tard</button></div></div>`;
       document.body.appendChild(v);
       v.querySelector('#tuto-plus-tard').onclick = () => v.remove();
     });

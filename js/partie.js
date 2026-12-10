@@ -5,7 +5,7 @@
 
 (() => {
   if (param('p')) { EnLigne.lancer(param('p')); return; }
-  if (location.search.includes('tuto')) { PartieGuidee.lancer(param('tuto') === '2' ? 2 : 1); return; }
+  if (location.search.includes('tuto')) { PartieGuidee.lancer(param('tuto') === '2' ? 2 : param('tuto') === '0' ? 0 : 1); return; }
 
   let progBot = null, attenteBot = null;
 

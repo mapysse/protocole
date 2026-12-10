@@ -1,4 +1,5 @@
 // ===== Parties guidées (onglet Défis) =====
+// partie.html?tuto=0  : les règles en rapide, visite du plateau sans jouer (terrain, cartes, objectif).
 // partie.html?tuto    : partie guidée 1, les bases (poser, viser, gauche / droite, Vitesse). 2 tours. +25 gemmes la première fois.
 // partie.html?tuto=2  : partie guidée 2, les cartes de base (Ordre, Garde, Changement). 3 tours. +25 gemmes la première fois.
 // Chaque partie guidée se termine dès que ses objectifs sont atteints : pas de partie libre ensuite.
@@ -109,7 +110,64 @@ const PartieGuidee = (() => {
       3: ['Dernier outil', `<p>Une créature trop blessée peut quitter le terrain pour revenir plus tard : c'est le <b>Changement</b>.</p>`],
     },
   };
+  // ---------- Partie guidée 0 : visite du plateau, sans jouer ----------
+  const sel = {
+    tapisMoi: () => ['#tapis .moitie.moi'],
+    mesCre: () => G.players[0].active.filter(Boolean).map(c => `.piece[data-key="c${c.uid}"]`),
+    uneCre: () => [`.piece[data-key="c${G.players[0].active[0].uid}"]`],
+    reserve: () => G.players[0].creatures.filter(c => c.zone === 'hand').map(c => `.piece[data-key="c${c.uid}"]`),
+    places: () => ['.emplacement.capa:not(.haut)'],
+    slots: () => ['.emplacement[data-slot]'],
+    main: () => G.players[0].hand.map(k => `.piece[data-key="k${k.uid}"]`),
+    base: () => ['.piece[data-key^="ob0"]'],
+    zones: () => ['.emplacement.zone-safe:not(.haut)', '.emplacement.pioche:not(.haut)', '.emplacement.defausse:not(.haut)'],
+    pret: () => ['#pret'],
+    adv: () => ['#plaque-adv', ...G.players[1].active.filter(Boolean).map(c => `.piece[data-key="c${c.uid}"]`)],
+  };
+  const VISITE = [
+    { titre: 'Bienvenue', txt: `<p>JDC est un duel de cartes : <b>2 créatures contre 2</b>. Voici le plateau en une minute, sans rien jouer.</p>` },
+    { titre: 'Le terrain', cible: 'tapisMoi', txt: `<p>En bas, <b>ta moitié</b> du tapis. En haut, celle de ton adversaire : la même, à l'envers.</p>` },
+    { titre: 'Tes créatures', cible: 'mesCre', txt: `<p>Deux créatures se battent sur le terrain. Leurs <b>PV</b> sont sous la carte : à 0, elle est KO.</p>` },
+    { titre: 'Une créature', cible: 'uneCre', txt: `<p>Chaque créature a des <b>PV</b>, une <b>Vitesse</b>, une famille et un <b>Attribut</b>, un pouvoir permanent. Touche ou survole une carte pour la lire en grand.</p>` },
+    { titre: 'Les remplaçantes', cible: 'reserve', txt: `<p>Tes <b>2 autres créatures</b> attendent en main. Elles remplacent une créature KO ou qui se met à l'abri.</p>` },
+    { titre: 'Les places', cible: 'places', txt: `<p>Sous chaque créature, deux places : <b>◀ gauche</b> et <b>▶ droite</b>. Une capacité posée y reste et peut resservir.</p>` },
+    { titre: 'La carte du tour', cible: 'slots', txt: `<p>À chaque tour, tu poses ici <b>une carte par créature</b>, en secret. L'adversaire fait pareil.</p>` },
+    { titre: 'Tes capacités', cible: 'main', txt: `<p>Les <b>capacités</b> : des dégâts, un bonus de Vitesse et un côté (◀ ou ▶). Ton deck en compte 20, tu en pioches une à chaque tour.</p>` },
+    { titre: 'Les cartes de base', cible: 'base', txt: `<p>Toujours en main : <b>4 Ordres</b> (rejouer une capacité posée), <b>2 Gardes</b> (se protéger) et <b>1 Changement</b> (mettre une créature à l'abri).</p>` },
+    { titre: 'Zone safe, pioche, défausse', cible: 'zones', txt: `<p>La <b>Zone safe</b> abrite les créatures retirées du combat. À côté, ta <b>pioche</b> et ta <b>défausse</b>.</p>` },
+    { titre: 'Un tour', cible: 'pret', txt: `<p>Tu poses tes cartes, puis <b>Prêt</b>. Tout se révèle, et l'<b>Initiative</b> décide qui agit en premier : Vitesse de la créature + bonus de la capacité.</p>` },
+    { titre: 'L\'objectif', cible: 'adv', txt: `<p>Mets <b>KO les 4 créatures</b> de ton adversaire. S'il n'en a plus, tu as gagné.</p>` },
+  ];
+  function visite() {
+    document.getElementById('scene').classList.add('visite');
+    let b = $('#tuto-bulle');
+    if (!b) { b = document.createElement('div'); b.id = 'tuto-bulle'; $('#scene').appendChild(b); }
+    b.classList.add('visite');
+    const montrer = (i) => {
+      document.querySelectorAll('.tuto-cible').forEach(e => e.classList.remove('tuto-cible'));
+      if (i >= VISITE.length) return fin();
+      const e = VISITE[i];
+      if (e.cible) sel[e.cible]().forEach(q => document.querySelectorAll(q).forEach(x => x.classList.add('tuto-cible')));
+      b.innerHTML = `<div class="tuto-tete"><small>Les règles · ${i + 1}/${VISITE.length}</small><a href="defis.html">Quitter</a></div>
+        <h3>${e.titre}</h3><div class="tuto-texte">${e.txt}</div>
+        <div class="visite-nav">${i ? '<button class="btn" id="v-prec">←</button>' : ''}<button class="btn plein" id="v-suiv">${i === VISITE.length - 1 ? 'Terminer' : 'Suivant'}</button></div>`;
+      b.classList.add('on');
+      b.querySelector('#v-suiv').onclick = () => { Effets.son.pose(); montrer(i + 1); };
+      if (i) b.querySelector('#v-prec').onclick = () => montrer(i - 1);
+    };
+    const fin = () => {
+      b.classList.remove('on');
+      localStorage.setItem('jdc_tuto0_fini', '1');
+      const v = document.createElement('div'); v.className = 'voile tuto-voile';
+      v.innerHTML = `<div class="boite tuto-boite"><small>Les règles</small><h2>C'est tout !</h2><div class="tuto-texte"><p>Tu connais le terrain, les cartes et l'objectif. Passe à la pratique avec la partie guidée 1.</p></div>
+        <div class="choix"><a class="btn plein" href="partie.html?tuto">Partie guidée 1</a><a class="btn" href="defis.html">Retour aux Défis</a></div></div>`;
+      document.body.appendChild(v);
+    };
+    montrer(0);
+  }
+
   async function avantTour(g) {
+    if (N === 0) { Plateau.maj(); setTimeout(visite, 500); return new Promise(() => {}); }   // pas de partie : on reste sur le plateau
     const t = g.turn + 1, i = INTROS[N][t];
     if (i) await fenetre(...i);
     lecon = leconDuTour(t);
@@ -148,7 +206,7 @@ const PartieGuidee = (() => {
   }
 
   function lancer(n = 1) {
-    N = n === 2 ? 2 : 1;
+    N = n === 2 ? 2 : n === 0 ? 0 : 1;
     const moi = newPlayer('Toi', false, ['infanterie', 'medic', 'sentinelle', 'echo'], 'protocole');
     ordonner(moi, ['crosse', 'salve', 'rafale', 'obus', 'ecran', 'croise']);
     const bot = newPlayer('Bot', true, ['libellule', 'vercable', 'chrysalide', 'frelon'], 'essaim');
@@ -162,7 +220,7 @@ const PartieGuidee = (() => {
       const poser = (c, id) => { const i = moi.hand.findIndex(k => k.cap.id === id); if (i < 0) return; const k = moi.hand.splice(i, 1)[0]; k.sens = 'face'; c.slots[k.cap.cote] = k; };
       poser(inf, 'crosse'); poser(inf, 'obus'); poser(med, 'salve'); poser(med, 'rafale');
     }
-    const dejaFait = N === 1 ? !!localStorage.getItem(CLE_TUTO) : !!localStorage.getItem(CLE_TUTO2);   // les gemmes ne se gagnent qu'une fois
+    const dejaFait = N === 0 ? true : N === 1 ? !!localStorage.getItem(CLE_TUTO) : !!localStorage.getItem(CLE_TUTO2);   // les gemmes ne se gagnent qu'une fois
     Plateau.demarrer(G, {
       avantTour, apresResolution,
       sansChrono: true,
