@@ -24,13 +24,16 @@
   };
   majStatut();
 
-  const ecran = ChoixEquipe.ouvrir($('#equipe'), {
+  const MODES = { detente: 'Détente', draft: 'Draft', classe: 'Classé' };
+  const mode = part.mode || 'detente';
+  $('#mode-partie').textContent = (MODES[mode] || 'Détente') + (part.publique ? ' · publique' : ' · privée');
+  const ecran = ChoixEquipe[mode === 'draft' ? 'draft' : 'ouvrir']($('#equipe'), {
+    graine: pid + ':' + profil.id,
     bouton: 'Valider mon équipe',
     // les créatures choisies se posent sur la table, les 2 premières devant
     surChoix: (type, pris) => {
       document.querySelector('#eventail').innerHTML = pris.map((id, i) => `<img src="${imageDe(id)}" alt="" style="--i:${[-.5, .5, -1.7, 1.7][i]};${i > 1 ? 'opacity:.6;top:10px' : 'top:70px'}">`).join('');
     },
-    texte: 'Choisis ton Type, puis 4 créatures. Les 2 premières commencent sur le terrain.',
     valider: async ({ type, creatures, pioche }) => {
       await rpc('choisir_equipe', { p: pid, p_type: type, p_creatures: creatures, p_actives: creatures.slice(0, 2), p_pioche: pioche });
       Effets.son.victoire();
@@ -50,6 +53,6 @@
     }
   }
   // Déjà validé (page rechargée) : on attend directement
-  if (monType()) { document.querySelectorAll('#equipe button').forEach(b => b.disabled = true); ecran.aide('Équipe validée. En attente de ton adversaire…'); }
+  if (monType()) { if (ecran.bloquer) ecran.bloquer(); document.querySelectorAll('#equipe button').forEach(b => b.disabled = true); ecran.aide('Équipe validée. En attente de ton adversaire…'); }
   attendre();   // suit aussi l'adversaire pendant que je choisis
 })();

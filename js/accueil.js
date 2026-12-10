@@ -8,13 +8,30 @@
   $('#eventail').innerHTML = ids.map((id, i) => `<img src="${imageDe(id)}" alt="" style="--i:${i - 2}">`).join('');
   document.querySelectorAll('[data-carte]').forEach(im => { if (PAGES[im.dataset.carte]) im.src = imageDe(im.dataset.carte); else im.remove(); });
 
-  const montrer = (id) => ['#etape-pseudo', '#etape-menu'].forEach(s => $(s).classList.toggle('cache', s !== id));
+  // ----- Onglets Match public / Match privé -----
+  function onglet(nom, anime = true) {
+    document.querySelectorAll('.onglet').forEach(b => b.classList.toggle('actif', b.dataset.onglet === nom));
+    document.querySelectorAll('.jouer-panneau').forEach(p => {
+      const ok = p.dataset.panneau === nom;
+      p.classList.toggle('cache', !ok);
+      if (ok && anime) { p.classList.remove('entre'); void p.offsetWidth; p.classList.add('entre'); }
+    });
+    const b = document.querySelector(`.onglet[data-onglet="${nom}"]`), c = document.querySelector('.onglet-curseur');
+    if (b && c && b.offsetWidth) { c.style.width = b.offsetWidth + 'px'; c.style.transform = `translateX(${b.offsetLeft}px)`; }
+    try { localStorage.setItem('jdc-onglet', nom); } catch {}
+  }
+  document.querySelectorAll('.onglet').forEach(b => b.onclick = () => { if (!b.classList.contains('actif')) { onglet(b.dataset.onglet); Effets.son?.pose?.(); } });
+  const ongletDepart = () => onglet(param('code') ? 'prive' : (localStorage.getItem('jdc-onglet') || 'public'), false);
+  addEventListener('resize', () => onglet(document.querySelector('.onglet.actif')?.dataset.onglet || 'public', false));
+
+  const montrer = (id) => { ['#etape-pseudo', '#etape-menu'].forEach(s => $(s).classList.toggle('cache', s !== id)); if (id === '#etape-menu') requestAnimationFrame(ongletDepart); };
 
   async function demarrer() {
     if (!sb) { toast('Connexion à Supabase impossible (pas d\'internet ?). L\'entraînement contre le bot marche quand même.', true); montrer('#etape-menu'); return; }
     profil = await moi().catch(() => null);
     if (!profil) { montrer('#etape-pseudo'); $('#pseudo').focus(); return; }
     $('#nom').textContent = profil.pseudo;
+    afficherElo();
     montrer('#etape-menu');
     // Code dans le lien (index.html?code=ABCDE) : on rejoint directement
     if (param('code')) { $('#code').value = param('code'); rejoindre(); }
@@ -25,26 +42,46 @@
   $('#entrer').onclick = async () => {
     const p = $('#pseudo').value.trim();
     if (p.length < 2) return toast('Au moins 2 caractères.', true);
-    try { profil = await seConnecter(p); Effets.son.pose(); demarrer(); }
+    try { profil = await seConnecter(p); Effets.son.pose(); Nav.majMoi(); demarrer(); }
     catch (e) { toast(e.message, true); }
   };
   $('#pseudo').onkeydown = (e) => { if (e.key === 'Enter') $('#entrer').click(); };
-  $('#changer').onclick = (e) => { e.preventDefault(); $('#pseudo').value = profil ? profil.pseudo : ''; montrer('#etape-pseudo'); $('#pseudo').focus(); };
 
-  // ----- Créer : on affiche le code et on attend -----
-  let attente = null, partieCreee = null;
-  $('#creer').onclick = async () => {
+  // ----- Salon : partie privée (code) ou publique (recherche automatique) -----
+  const MODES = { detente: 'Détente', draft: 'Draft', classe: 'Classé' };
+  let attente = null, partieCreee = null, debut = 0;
+  function attendre(pid, publique, mode) {
+    partieCreee = pid; debut = Date.now();
+    $('#mode-salon').textContent = `${MODES[mode]} · partie ${publique ? 'publique' : 'privée'}`;
+    $('#salon-prive').classList.toggle('cache', publique);
+    $('#salon-public').classList.toggle('cache', !publique);
+    $('#texte-attente').firstChild.textContent = publique ? 'Recherche d\'un adversaire' : 'En attente d\'un adversaire';
+    $('#salon').classList.remove('cache'); Effets.son.tour();
+    let n = 0;
+    clearInterval(attente);
+    attente = setInterval(async () => {
+      const s = Math.floor((Date.now() - debut) / 1000); $('#chrono-file').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      if (++n % 3) return;                                   // on interroge le serveur toutes les 1,5 s
+      const { data } = await sb.from('parties').select('statut').eq('id', partieCreee).maybeSingle();
+      if (data && data.statut === 'equipes') { clearInterval(attente); Effets.son.victoire(); $('#texte-attente').firstChild.textContent = 'Adversaire trouvé !'; setTimeout(() => location.href = 'equipe.html?p=' + partieCreee, 700); }
+      else if (publique && n % 12 === 0) rpc('toujours_la', { p: partieCreee }).catch(() => {});
+    }, 500);
+  }
+  document.querySelectorAll('[data-prive]').forEach(b => b.onclick = async () => {
     try {
-      const [r] = await rpc('creer_partie');
-      partieCreee = r.id;
+      const [r] = await rpc('creer_partie', { p_mode: b.dataset.prive });
       $('#gros-code').innerHTML = [...r.code].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('');
-      $('#salon').classList.remove('cache'); Effets.son.tour();
-      attente = setInterval(async () => {
-        const { data } = await sb.from('parties').select('statut').eq('id', partieCreee).maybeSingle();
-        if (data && data.statut === 'equipes') { clearInterval(attente); Effets.son.victoire(); setTimeout(() => location.href = 'equipe.html?p=' + partieCreee, 600); }
-      }, 1500);
-    } catch (e) { toast(e.message, true); }
-  };
+      attendre(r.id, false, b.dataset.prive);
+    } catch (e) { toast(/function|schema cache/.test(e.message) ? 'Lance d\'abord le script 05 dans Supabase.' : e.message, true); }
+  });
+  document.querySelectorAll('[data-public]').forEach(b => b.onclick = async () => {
+    try {
+      const id = await rpc('chercher_partie', { p_mode: b.dataset.public });
+      const { data } = await sb.from('parties').select('statut').eq('id', id).maybeSingle();
+      if (data && data.statut === 'equipes') { Effets.son.victoire(); location.href = 'equipe.html?p=' + id; return; }
+      attendre(id, true, b.dataset.public);
+    } catch (e) { toast(/function|schema cache/.test(e.message) ? 'Lance d\'abord le script 05 dans Supabase.' : e.message, true); }
+  });
   $('#copier').onclick = async () => {
     const code = $('#gros-code').textContent;
     try { await navigator.clipboard.writeText(code); toast('Code copié : ' + code); } catch { toast(code); }
@@ -69,7 +106,7 @@
 
   // ----- Parties en cours -----
   async function listerParties() {
-    const { data } = await sb.from('parties').select('id, code, statut, tour, joueur1, joueur2, type1, type2, maj_le')
+    const { data } = await sb.from('parties').select('*')
       .in('statut', ['attente', 'equipes', 'en_cours']).order('maj_le', { ascending: false });
     const liste = (data || []).filter(p => p.joueur2);   // un salon sans adversaire ne sert à rien ici
     $('#en-cours').classList.toggle('cache', !liste.length);
@@ -79,10 +116,19 @@
     const nom = (id) => ((profils || []).find(x => x.id === id) || {}).pseudo || '?';
     $('#liste').innerHTML = liste.map(p => {
       const adv = p.joueur1 === profil.id ? p.joueur2 : p.joueur1;
-      const etat = p.statut === 'en_cours' ? `Tour ${p.tour}` : 'Choix des équipes';
+      const etat = (MODES[p.mode] ? MODES[p.mode] + ' · ' : '') + (p.statut === 'en_cours' ? `Tour ${p.tour}` : 'Choix des équipes');
       const lien = p.statut === 'en_cours' ? 'partie.html?p=' + p.id : 'equipe.html?p=' + p.id;
       return `<a class="partie" href="${lien}"><span>contre <b>${nom(adv)}</b></span><span class="etat">${etat}</span><span class="go">Reprendre →</span></a>`;
     }).join('');
+  }
+
+  // ----- Elo (mode Classé) -----
+  const RANGS = [[1400, 'Légende'], [1250, 'Diamant'], [1125, 'Or'], [1000, 'Argent'], [0, 'Bronze']];
+  async function afficherElo() {
+    const { data, error } = await sb.from('profils').select('elo, classees').eq('id', profil.id).maybeSingle();
+    if (error || !data || data.elo == null) return;
+    const rang = RANGS.find(([m]) => data.elo >= m)[1];
+    $('#mon-elo').innerHTML = `<b>${data.elo}</b> Elo · ${rang}${data.classees ? ` · ${data.classees} partie${data.classees > 1 ? 's' : ''}` : ''}`;
   }
 
   demarrer();

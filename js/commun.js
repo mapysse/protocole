@@ -4,8 +4,9 @@
 const SUPABASE_URL = 'https://onirrvkkhpuaixsztuyk.supabase.co';
 const SUPABASE_CLE = 'sb_publishable_Uo6ZTrb4kxSLngtwc6u8BQ_iXXzGiOH';   // clé publique : elle peut être dans le site
 
-// La session est gardée par onglet (sessionStorage) : on peut tester à 2 joueurs avec 2 onglets.
-const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE, { auth: { storage: window.sessionStorage, persistSession: true } }) : null;
+// La session est gardée dans le navigateur (localStorage) : on reste connecté d'une visite à l'autre.
+// Pour tester à 2 joueurs sur le même ordinateur : une fenêtre normale + une fenêtre de navigation privée.
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE, { auth: { storage: window.localStorage, persistSession: true, detectSessionInUrl: true } }) : null;
 
 const param = (nom) => new URLSearchParams(location.search).get(nom);
 const pause = (ms) => new Promise(r => setTimeout(r, ms));
@@ -14,8 +15,9 @@ const pause = (ms) => new Promise(r => setTimeout(r, ms));
 async function moi() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
-  const { data } = await sb.from('profils').select('id, pseudo').eq('id', session.user.id).maybeSingle();
-  return data;
+  let r = await sb.from('profils').select('id, pseudo, avatar').eq('id', session.user.id).maybeSingle();
+  if (r.error) r = await sb.from('profils').select('id, pseudo').eq('id', session.user.id).maybeSingle();   // script 4 pas encore lancé
+  return r.data;
 }
 async function seConnecter(pseudo) {
   let { data: { session } } = await sb.auth.getSession();
@@ -27,6 +29,14 @@ async function seConnecter(pseudo) {
   const { error } = await sb.from('profils').upsert({ id: session.user.id, pseudo });
   if (error) throw error;
   return { id: session.user.id, pseudo };
+}
+// Compte : { id, email, anonyme } ou null (pas de session)
+async function compte() {
+  if (!sb) return null;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const u = session.user;
+  return { id: u.id, email: u.email || u.new_email || '', emailEnAttente: !!u.new_email && !u.email, anonyme: !!u.is_anonymous };
 }
 // Appel d'une fonction Supabase avec un message d'erreur lisible
 async function rpc(nom, args) {

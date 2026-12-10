@@ -184,6 +184,23 @@ const EnLigne = (() => {
       autoMoi: param('autojeu') !== null,   // tests automatiques
       rejouer: () => location.href = 'index.html',
       texteRejouer: 'Retour à l\'accueil',
+      // Classé : points Elo gagnés ou perdus (calculés par Supabase à la fin de la partie)
+      apresFin: async (boite) => {
+        if (part.mode !== 'classe') return;
+        const ligne = document.createElement('p'); ligne.className = 'elo-fin'; ligne.textContent = 'Calcul de ton Elo…';
+        boite.querySelector('.choix').before(ligne);
+        for (let i = 0; i < 20; i++) {
+          const p = await lirePartie().catch(() => null);
+          const d = p && p.etat && p.etat.elo ? p.etat.elo[MOI ? 'j2' : 'j1'] : null;
+          if (d != null) {
+            const { data } = await sb.from('profils').select('elo').eq('id', uid).maybeSingle();
+            ligne.innerHTML = `<b class="${d >= 0 ? 'plus' : 'moins'}">${d >= 0 ? '+' : ''}${d} Elo</b>${data ? ` · ${data.elo} au total` : ''}`;
+            return;
+          }
+          await pause(1000);
+        }
+        ligne.textContent = '';
+      },
     });
   }
 

@@ -11,13 +11,15 @@
   function ecranEquipe() {
     const v = document.createElement('div'); v.className = 'voile'; v.id = 'equipe';
     document.body.appendChild(v);
-    ChoixEquipe.ouvrir(v, { bouton: 'Jouer contre le bot', retour: 'index.html', valider: ({ type, creatures }) => { v.remove(); lancer(type, creatures); } });
+    const o = { bouton: 'Jouer contre le bot', retour: 'index.html', valider: ({ type, creatures, pioche }) => { v.remove(); lancer(type, creatures, pioche); } };
+    if (param('mode') === 'draft') ChoixEquipe.draft(v, o); else ChoixEquipe.ouvrir(v, o);
   }
 
-  function lancer(type, pris) {
-    const typesBot = Object.keys(TYPES).filter(t => t !== type);
+  function lancer(type, pris, pioche) {
+    // le bot prend un deck de départ d'un autre Type, avec 4 créatures au hasard de ce Type
+    const typesBot = Object.keys(TYPES).filter(t => t !== type && TYPES[t].creatures.length >= 4);
     const tBot = typesBot[Math.floor(Math.random() * typesBot.length)];
-    const moi = newPlayer('Toi', false, pris, type);
+    const moi = newPlayer('Toi', false, pris, type, pioche);
     const bot = newPlayer('Bot', true, botSetup(TYPES[tBot].creatures.map(c => c.id)), tBot);
     const g = newGame(moi, bot);
     pris.slice(0, 2).forEach((id, i) => place(moi, moi.creatures.find(c => c.def.id === id), i));
@@ -32,7 +34,7 @@
       choixAdversaire: async (pi, kind, options, msg, ctx) => botChoose(g, pi, kind, options, ctx),
       ouiNonAdversaire: async (pi, msg, ctx) => botYesNo(g, pi, ctx),
       autoMoi: location.search.includes('autojeu'),
-      rejouer: () => location.href = 'partie.html',
+      rejouer: () => location.href = 'partie.html' + (param('mode') === 'draft' ? '?mode=draft' : ''),
     });
   }
 

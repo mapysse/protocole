@@ -50,13 +50,20 @@ const RULES = { mainDepart: 3, piocheParTour: 1, maxTours: 60 };
 let UID = 1;
 function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-function newPlayer(name, isBot, creatureIds, type) {
-  type = type || CRE[creatureIds[0]].type;
+// Une créature n'équipe que des capacités de son Type, ou Neutres
+const peutEquiper = (cap, def) => !cap || !def || cap.cachee || def.cachee || cap.type === 'neutre' || cap.type === def.type;
+// Type « principal » d'une équipe (couleurs, dos des cartes cachées) : le plus présent parmi les créatures
+function typePrincipal(creatureIds) {
+  const n = {}; creatureIds.forEach(id => { const t = CRE[id].type; n[t] = (n[t] || 0) + 1; });
+  return Object.keys(n).sort((a, b) => n[b] - n[a] || creatureIds.findIndex(i => CRE[i].type === a) - creatureIds.findIndex(i => CRE[i].type === b))[0];
+}
+function newPlayer(name, isBot, creatureIds, type, pioche) {
+  type = type || typePrincipal(creatureIds);
   return {
     name, isBot,
     creatures: creatureIds.map(id => ({ uid: UID++, def: CRE[id], dmg: 0, slots: { G: null, D: null }, zone: 'hand' })),
     active: [null, null],
-    type, deck: shuffle(deckList(type).map(id => ({ uid: UID++, cap: CAP[id] }))),
+    type, deck: shuffle((pioche || deckList(type)).map(id => ({ uid: UID++, cap: CAP[id] }))),
     hand: [], grave: [],
     gardesLast: [], // uids gardés au tour précédent
   };
@@ -100,7 +107,7 @@ function legalActions(g, pi, pos, already) {
   const acts = [];
   for (const side of ['G', 'D']) if (c.slots[side]) acts.push({ type: 'order', side, target: c.slots[side].sens || 'face' }); // sens verrouillé à la pose
   const usedInHand = already && already.type === 'pose' ? already.card.uid : null;
-  for (const card of p.hand) if (card.uid !== usedInHand && !isLock(c.slots[card.cap.cote]) && !(card.cap.id === 'spores' && c.def.id === 'lamproie')) for (const t of (NO_TARGET.includes(card.cap.id) ? ['face'] : ['face', 'biais'])) acts.push({ type: 'pose', card, target: t });
+  for (const card of p.hand) if (card.uid !== usedInHand && peutEquiper(card.cap, c.def) && !isLock(c.slots[card.cap.cote]) && !(card.cap.id === 'spores' && c.def.id === 'lamproie')) for (const t of (NO_TARGET.includes(card.cap.id) ? ['face'] : ['face', 'biais'])) acts.push({ type: 'pose', card, target: t });
   const gUsed = already && already.type === 'garde' ? 1 : 0;
   if (gardesDispo(p) - gUsed > 0 && !p.gardesLast.includes(c.uid)) acts.push({ type: 'garde' });
   const swUsed = already && already.type === 'switch';
@@ -146,7 +153,7 @@ async function resolveTurn(g, programs, io) {
       const a = programs[pi][pos]; if (!a || a.type !== 'pose') continue;
       const c = p.active[pos]; const side = a.card.cap.cote;
       p.hand = p.hand.filter(x => x.uid !== a.card.uid);
-      if (isLock(c.slots[side])) { p.hand.push(a.card); a.type = 'pass'; continue; }
+      if (isLock(c.slots[side]) || (!a.card.cap.cachee && !peutEquiper(a.card.cap, c.def))) { p.hand.push(a.card); a.type = 'pass'; continue; }
       if (c.slots[side]) dropCap(g, c, c.slots[side], p);
       c.slots[side] = a.card; a.side = side; a.card.sens = a.target || 'face'; // le sens choisi à la pose est verrouillé
     }

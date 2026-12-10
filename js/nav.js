@@ -1,0 +1,44 @@
+// ===== Barre de navigation flottante en bas : Jouer · Classeur · Decks · Profil =====
+// <nav id="nav" data-page="classeur"></nav> dans la page, puis ce script.
+const Nav = {
+  icones: {
+    jouer: '<path d="M7 4.5v15l12-7.5z"/>',
+    classeur: '<rect x="3.5" y="4" width="7" height="10" rx="1.5"/><rect x="13.5" y="4" width="7" height="10" rx="1.5"/><path d="M3.5 18h17M3.5 21h17"/>',
+    decks: '<rect x="7" y="3.5" width="11" height="15" rx="2"/><path d="M4 7v11.5a2 2 0 0 0 2 2h9"/>',
+  },
+  async monter() {
+    const el = document.getElementById('nav'); if (!el) return;
+    const page = el.dataset.page;
+    const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${Nav.icones[k]}</svg>`;
+    const liens = [['jouer', 'index.html', 'Jouer'], ['classeur', 'classeur.html', 'Classeur'], ['decks', 'decks.html', 'Decks']];
+    el.className = 'dock';
+    el.innerHTML = `<i class="dock-curseur"></i>
+      ${liens.map(([k, h, t]) => `<a href="${h}" class="${k === page ? 'on' : ''}" data-k="${k}">${svg(k)}<span>${t}</span></a>`).join('')}
+      <a href="profil.html" class="dock-moi ${page === 'profil' ? 'on' : ''}" data-k="profil"><span class="nav-avatar"></span><span class="nav-nom">Profil</span></a>`;
+    // pastille dorée qui glisse sous l'onglet survolé
+    const cur = el.querySelector('.dock-curseur'), actif = el.querySelector('a.on');
+    const viser = (a) => { if (!a) { cur.style.opacity = 0; return; } cur.style.opacity = 1; cur.style.left = a.offsetLeft + 'px'; cur.style.width = a.offsetWidth + 'px'; el.querySelectorAll('a').forEach(x => x.classList.toggle('vise', x === a)); };
+    requestAnimationFrame(() => viser(actif));
+    if (document.fonts) document.fonts.ready.then(() => viser(actif));
+    addEventListener('resize', () => viser(actif));
+    el.querySelectorAll('a').forEach(a => a.onmouseenter = () => viser(a));
+    el.onmouseleave = () => viser(actif);
+    // petit rebond au clic
+    el.querySelectorAll('a').forEach(a => a.addEventListener('pointerdown', () => { a.classList.remove('tape'); void a.offsetWidth; a.classList.add('tape'); }));
+    document.body.classList.add('avec-dock');
+    Nav.majMoi();
+  },
+  async majMoi() {
+    const chip = document.querySelector('.dock-moi'); if (!chip) return;
+    const p = sb ? await moi().catch(() => null) : null;
+    const c = sb ? await compte().catch(() => null) : null;
+    chip.querySelector('.nav-nom').textContent = p ? p.pseudo : 'Profil';
+    chip.title = p ? (c && c.anonyme ? 'Invité' : 'Mon profil') : 'Se connecter';
+    const av = chip.querySelector('.nav-avatar');
+    const id = p && p.avatar && PAGES[p.avatar] ? p.avatar : null;
+    av.style.backgroundImage = id ? `url(${imageDe(id)})` : '';
+    av.textContent = id ? '' : (p ? p.pseudo[0].toUpperCase() : '?');
+    av.style.setProperty('--c', id ? COULEURS[CRE[id].type] : 'var(--or)');
+  },
+};
+Nav.monter();

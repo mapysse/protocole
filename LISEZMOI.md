@@ -4,7 +4,10 @@ Ouvrir `index.html` : accueil (pseudo, créer ou rejoindre une partie, entraîne
 Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 
 ## Pages
-- `index.html` : accueil, salon avec code à 5 lettres, parties en cours
+- `index.html` : accueil (Jouer), salon avec code à 5 lettres, parties en cours
+- `classeur.html` : toutes les cartes, filtres, grande carte au clic
+- `decks.html` : mes decks + éditeur (4 créatures, 20 capacités, 2 exemplaires max)
+- `profil.html` : pseudo, avatar, compte (e-mail + mot de passe), statistiques
 - `equipe.html?p=…` : choix de l'équipe pour une partie en ligne
 - `partie.html?p=…` : la partie en ligne ; `partie.html` seul = contre le bot
 
@@ -19,13 +22,21 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `js/plateau.js` : affichage, glisser-déposer, animations de la résolution
 - `js/synchro.js` : passer de l'état Supabase à la partie et inversement (cartes cachées, hasard commun)
 - `js/en-ligne.js` : la partie en ligne (envoi des cartes, attente, choix, fin de tour, abandon)
-- `js/choix-equipe.js` : l'écran de choix d'équipe (bot et en ligne)
+- `js/choix-equipe.js` : l'écran de choix du deck et des 2 créatures de départ (bot et en ligne)
+- `js/decks.js` : règles des decks, decks de départ, sauvegarde (Supabase, ou ce navigateur sans connexion)
+- `js/nav.js` : barre Jouer · Classeur · Decks · Profil
+- `js/classeur.js`, `js/editeur.js`, `js/profil.js` : une par page
+- `css/app.css` : Classeur, Decks, Profil, barre de navigation
 - `js/accueil.js`, `js/equipe.js`, `js/partie.js` : une par page
 - `images/` : cartes (cartes_V1) et plateau
 - `font/` : KH Interference (titres, licence d'essai à remplacer avant la mise en ligne publique)
 - `fonts/` : Formaxis, PP Fraktion
 
 ## Tester à 2 joueurs sur un seul ordi
-Deux onglets = deux joueurs (la connexion est gardée par onglet).
+La connexion est gardée dans le navigateur : une fenêtre normale + une fenêtre de navigation privée = deux joueurs.
+
+## Règle d'équipement
+Une créature n'équipe que les capacités de son Type, ou Neutres (fonction `peutEquiper` dans `js/regles.js`).
+Pour ajouter les Neutres : un Type `neutre` dans `js/cartes.js` (créatures et capacités), il sera accepté partout.
 
 Tests : `partie.html?auto` (équipe au hasard), `partie.html?autojeu` (le bot joue pour toi).

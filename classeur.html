@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDC · Classeur</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="page app" data-page="classeur">
+  <div class="fond"></div>
+  <nav id="nav" data-page="classeur"></nav>
+
+  <main class="contenu">
+    <header class="titre-page">
+      <div><h1>Classeur</h1><p>Toutes les cartes du jeu. Clique sur une carte pour la voir en grand.</p></div>
+      <span class="compte" id="compte"></span>
+    </header>
+
+    <div class="barre-filtres">
+      <div class="puces" id="filtres-types"></div>
+      <div class="segment" id="filtres-cat">
+        <button data-c="tout" class="on">Tout</button><button data-c="creature">Créatures</button><button data-c="capacite">Capacités</button>
+      </div>
+      <input id="recherche" type="search" placeholder="Rechercher un nom, un effet…" autocomplete="off">
+      <select id="tri"><option value="type">Par Type</option><option value="nom">Par nom</option><option value="dmg">Par dégâts</option><option value="vit">Par vitesse</option></select>
+    </div>
+
+    <div id="cartes"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/classeur.js"></script>
+</body>
+</html>

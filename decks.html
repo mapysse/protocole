@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDC · Decks</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/plateau.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="page app" data-page="decks">
+  <div class="fond"></div>
+  <nav id="nav" data-page="decks"></nav>
+
+  <main class="contenu large">
+    <header class="titre-page">
+      <div><h1>Decks</h1><p>4 créatures et 20 capacités. Une créature n'équipe que les capacités de son Type, ou Neutres.</p></div>
+    </header>
+    <div class="atelier">
+      <aside id="liste-decks"></aside>
+      <section class="collection">
+        <div class="barre-filtres">
+          <div class="segment" id="col-cat"><button data-c="creature" class="on">Créatures</button><button data-c="capacite">Capacités</button></div>
+          <div class="puces" id="col-types"></div>
+          <input id="col-q" type="search" placeholder="Rechercher…" autocomplete="off">
+        </div>
+        <p class="col-info" id="col-info"></p>
+        <div id="collection"></div>
+      </section>
+      <aside id="deck"></aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/decks.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/choix-equipe.js"></script>
+  <script src="js/classeur.js"></script>
+  <script src="js/editeur.js"></script>
+</body>
+</html>

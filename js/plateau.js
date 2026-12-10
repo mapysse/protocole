@@ -478,7 +478,7 @@ const Plateau = (() => {
       if (o.type === 'switch') return 'Changement impossible (1 seul par tour, et il faut une remplaçante).';
     }
     const k = capOfRef(ref);
-    if (k && k.cap.type !== p.type && k.cap.type !== 'neutre') return 'Cette capacité n\'est pas du Type de la créature.';
+    if (k && !peutEquiper(k.cap, c.def)) return `${c.def.nom} ne peut équiper que des capacités ${TYPES[c.def.type] ? TYPES[c.def.type].nom : ''} ou Neutres.`;
     if (k && c.slots[k.cap.cote] && isLock(c.slots[k.cap.cote])) return 'Cet emplacement porte une carte qui ne peut pas être remplacée.';
     return 'Cette carte ne peut pas aller ici.';
   }
@@ -554,7 +554,17 @@ const Plateau = (() => {
     if (!k) { if (g) g.classList.remove('on'); return null; }
     const sansCible = NO_TARGET.includes(k.cap.id);
     const okF = !!actionPour(ref, pos, 'face'), okB = !sansCible && !!actionPour(ref, pos, 'biais');
-    if (!okF && !okB) { if (g) g.classList.remove('on'); return null; }
+    if (!okF && !okB) {
+      // capacité d'un autre Type : on dit pourquoi, au-dessus de la créature
+      if (!peutEquiper(k.cap, c.def)) {
+        if (!g) { g = document.createElement('div'); g.id = 'pose-guide'; $('#scene').appendChild(g); }
+        const [sx, sy, kk] = ecran(...L.slot[0][pos]);
+        g.style.left = sx + 'px'; g.style.top = (sy - T.SLOT[1] / 2 * kk - 14) + 'px';
+        g.innerHTML = `<div class="pills"><span class="non-type" style="--c:${COULEURS[c.def.type]}">Type incompatible</span></div><small>${c.def.nom} n'équipe que ${TYPES[c.def.type] ? TYPES[c.def.type].nom : ''} ou Neutre</small>`;
+        g.classList.add('on');
+      } else if (g) g.classList.remove('on');
+      return null;
+    }
     let sens = sansCible ? 'face' : sensSous(pos, x);
     if (sens === 'biais' && !okB) sens = 'face'; else if (sens === 'face' && !okF) sens = 'biais';
     // l'emplacement de capacité qu'elle va prendre sous la créature
@@ -877,6 +887,7 @@ const Plateau = (() => {
       <p>${opts.messageFin || ''}${G.turn} tours joués.</p><div class="choix"><button class="btn plein" id="rejouer">${opts.texteRejouer || 'Rejouer'}</button></div></div>`;
     document.body.appendChild(v);
     v.querySelector('#rejouer').onclick = () => opts.rejouer ? opts.rejouer() : location.reload();
+    if (opts.apresFin) opts.apresFin(v.querySelector('.boite'));
     if (gagne) { const t = setInterval(() => Effets.eclats(200 + Math.random() * 1000, 100 + Math.random() * 500, Object.values(COULEURS)[Math.floor(Math.random() * 5)], 30, 1.5), 300); setTimeout(() => clearInterval(t), 4000); }
   }
 
