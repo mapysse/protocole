@@ -21,15 +21,36 @@
     <h1 class="logo">JDC</h1>
 
     <!-- 1. Pseudo -->
-    <section id="etape-pseudo" class="panneau cache">
-      <label for="pseudo">Ton pseudo</label>
-      <div class="ligne"><input id="pseudo" maxlength="20" placeholder="Ex. Mathys" autocomplete="off"><button class="btn plein" id="entrer">Entrer</button></div>
-      <p class="deja-compte">Tu as déjà un compte ? <a href="profil.html">Connecte-toi</a></p>
+    <section id="etape-pseudo" class="bienvenue cache">
+      <div class="bv-carte">
+        <div class="segment bv-onglets"><button data-bv="creer" class="on">Créer un compte</button><button data-bv="connexion">Se connecter</button></div>
+
+        <form class="bv-form" data-form="creer" autocomplete="on">
+          <p class="bv-intro">Garde ta collection, tes decks et ton Elo sur tous tes appareils.</p>
+          <input aria-label="Pseudo" id="c-pseudo" maxlength="20" placeholder="Pseudo" autocomplete="nickname">
+          <input aria-label="E-mail" id="c-email" type="email" placeholder="E-mail" autocomplete="email">
+          <input aria-label="Mot de passe" id="c-mdp" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="new-password">
+          <button class="btn plein gros" type="submit">Créer mon compte</button>
+        </form>
+
+        <form class="bv-form cache" data-form="connexion" autocomplete="on">
+          <p class="bv-intro">Content de te revoir !</p>
+          <input aria-label="E-mail" id="l-email" type="email" placeholder="E-mail" autocomplete="email">
+          <input aria-label="Mot de passe" id="l-mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+          <button class="btn plein gros" type="submit">Se connecter</button>
+          <a class="bv-oubli" href="profil.html">Mot de passe oublié ?</a>
+        </form>
+
+        <form class="bv-form cache" data-form="pseudo">
+          <p class="bv-intro" id="bv-pseudo-intro">Choisis juste un pseudo. Tu pourras créer un compte plus tard depuis ton profil.</p>
+          <label>Pseudo<div class="ligne"><input id="pseudo" maxlength="20" placeholder="Ex. Mathys" autocomplete="off"><button class="btn plein" id="entrer" type="submit">Jouer</button></div></label>
+        </form>
+        <button class="bv-invite" id="bv-invite" type="button">ou jouer en invité, sans compte <span>→</span></button>
+      </div>
     </section>
 
     <!-- 2. Menu -->
     <section id="etape-menu" class="cache">
-      <p class="bonjour">Salut <b id="nom"></b> · <a href="profil.html">mon profil</a></p>
       <div class="jouer">
         <div class="jouer-onglets">
           <span class="onglet-curseur"></span>
@@ -71,6 +92,7 @@
   <script src="js/commun.js"></script>
   <script src="js/cartes.js"></script>
   <script src="js/regles.js"></script>
+  <script src="js/collection.js"></script>
   <script src="js/effets.js"></script>
   <script src="js/decks.js"></script>
   <script src="js/nav.js"></script>

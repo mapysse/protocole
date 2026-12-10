@@ -29,7 +29,17 @@ const Decks = {
     const ok = Decks.typesPermis(d);
     const hors = [...new Set(d.capacites.filter(id => !ok.has(CAP[id].type)))];
     if (hors.length) pb.push(`Aucune créature ne peut équiper : ${hors.map(id => CAP[id].nom).join(', ')}.`);
+    // Hors decks de départ et Draft : seulement des cartes de ma collection
+    if (!d.base && !d.draft && typeof Collection !== 'undefined' && Collection.pret && !Decks.estDeBase(d)) {
+      const manque = [...new Set([...d.creatures, ...d.capacites])].filter(id => !Collection.possede(id));
+      if (manque.length) pb.push(`Cartes pas encore dans ta collection : ${manque.map(id => (CRE[id] || CAP[id]).nom).join(', ')}.`);
+    }
     return pb;
+  },
+  // Même contenu qu'un deck de départ (une copie non modifiée reste jouable)
+  estDeBase(d) {
+    const cle = (x) => [...x.creatures].sort().join() + '|' + [...x.capacites].sort().join();
+    return Decks.base().some(b => cle(b) === cle(d));
   },
   jouable(d) { return Decks.problemes(d).length === 0; },
   typePrincipal(d) { return typePrincipal(d.creatures); },
@@ -47,7 +57,10 @@ const Decks = {
     if (error) throw new Error(error.message);
     return data || [];
   },
-  async tous() { const mes = await Decks.mes().catch(() => []); return [...mes, ...Decks.base()]; },
+  async tous() {
+    if (typeof Collection !== 'undefined') await Collection.charger().catch(() => {});
+    const mes = await Decks.mes().catch(() => []); return [...mes, ...Decks.base()];
+  },
 
   async sauver(d) {
     const propre = { nom: (d.nom || 'Mon deck').slice(0, 30), creatures: [...d.creatures], capacites: [...d.capacites] };

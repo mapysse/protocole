@@ -7,6 +7,7 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `index.html` : accueil (Jouer), salon avec code à 5 lettres, parties en cours
 - `classeur.html` : toutes les cartes, filtres, grande carte au clic
 - `decks.html` : mes decks + éditeur (4 créatures, 20 capacités, 2 exemplaires max)
+- `ouverture.html` : un pack de 5 cartes toutes les 6 h, avec l'animation d'ouverture
 - `profil.html` : pseudo, avatar, compte (e-mail + mot de passe), statistiques
 - `equipe.html?p=…` : choix de l'équipe pour une partie en ligne
 - `partie.html?p=…` : la partie en ligne ; `partie.html` seul = contre le bot
@@ -24,7 +25,8 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `js/en-ligne.js` : la partie en ligne (envoi des cartes, attente, choix, fin de tour, abandon)
 - `js/choix-equipe.js` : l'écran de choix du deck et des 2 créatures de départ (bot et en ligne)
 - `js/decks.js` : règles des decks, decks de départ, sauvegarde (Supabase, ou ce navigateur sans connexion)
-- `js/nav.js` : barre Jouer · Classeur · Decks · Profil
+- `js/nav.js` : barre Jouer · Classeur · Decks · Ouverture · Profil
+- `js/collection.js` : raretés (place de la carte dans sa famille), cartes possédées, packs, échanges, brillants. Pour changer la rareté d'une carte : `RANG_CREATURE` / `RANG_CAPACITE`, et la table `raretes` du script 06
 - `js/classeur.js`, `js/editeur.js`, `js/profil.js` : une par page
 - `css/app.css` : Classeur, Decks, Profil, barre de navigation
 - `js/accueil.js`, `js/equipe.js`, `js/partie.js` : une par page

@@ -82,7 +82,8 @@
     });
     on('completer', () => {
       const ok = Decks.typesPermis(deck);
-      const pool = types.filter(t => ok.has(t)).flatMap(t => TYPES[t].caps.map(k => k.id)).concat(TYPES.neutre ? TYPES.neutre.caps.map(k => k.id) : []);
+      const pool = types.filter(t => ok.has(t)).flatMap(t => TYPES[t].caps.map(k => k.id)).concat(TYPES.neutre ? TYPES.neutre.caps.map(k => k.id) : []).filter(id => Collection.possede(id));
+      if (!pool.length) { Effets.son.erreur(); return toast('Aucune capacité compatible dans ta collection pour l\'instant.', true); }
       let essais = 400;
       while (deck.capacites.length < DECK.capacites && essais--) { const id = pool[Math.floor(Math.random() * pool.length)]; if (nb(id) < DECK.max) deck.capacites.push(id); }
       Effets.son.retourne(); modif();
@@ -92,6 +93,8 @@
 
   function ajouter(id) {
     if (!deck || deck.base) { if (deck && deck.base) toast('Deck de départ : clique sur « Copier pour modifier ».', true); return; }
+    const retrait = CRE[id] && deck.creatures.includes(id);
+    if (!retrait && !Collection.possede(id)) { Effets.son.erreur(); return toast(`Tu n'as pas encore ${(CRE[id] || CAP[id]).nom}. Ouvre des packs dans Ouverture pour l'obtenir.`, true); }
     if (CRE[id]) {
       if (deck.creatures.includes(id)) { deck.creatures = deck.creatures.filter(x => x !== id); }
       else if (deck.creatures.length >= DECK.creatures) { Effets.son.erreur(); return toast(`${DECK.creatures} créatures maximum : retire-en une d'abord.`, true); }
@@ -139,12 +142,15 @@
       inclinable(v);
       v.onclick = (e) => { if (e.target.closest('.v-loupe')) { Loupe.ouvrir(v.dataset.id, liste); return; } ajouter(v.dataset.id); };
     });
-    $('#col-info').textContent = filtre.cat === 'creature' ? 'Clique pour ajouter ou retirer une créature.' : 'Clique pour ajouter une capacité (2 exemplaires max).';
+    const manque = Collection.pret ? liste.filter(id => !Collection.possede(id)).length : 0;
+    $('#col-info').textContent = (filtre.cat === 'creature' ? 'Clique pour ajouter ou retirer une créature.' : 'Clique pour ajouter une capacité (2 exemplaires max).')
+      + (manque ? ` Les cartes grisées ne sont pas encore à toi (${manque}).` : '');
   }
 
   window.addEventListener('beforeunload', (e) => { if (sale) { e.preventDefault(); e.returnValue = ''; } });
 
   (async () => {
+    await Collection.charger().catch(() => {});
     mes = await Decks.mes().catch(() => []);
     rendreListe();
     const d = param('deck'); const choisi = d && [...mes, ...Decks.base()].find(x => String(x.id) === d);

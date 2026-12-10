@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDC · Ouverture</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="page app ouverture-page" data-page="ouverture">
+  <div class="fond"></div>
+  <nav id="nav" data-page="ouverture"></nav>
+
+  <main class="contenu etroit ouverture">
+    <header class="titre-page">
+      <div><h1>Ouverture</h1><p>Un pack de 5 cartes toutes les 6 heures. Les cartes que tu obtiens rejoignent ton classeur et ta création de decks.</p></div>
+    </header>
+
+    <div class="ouv-grille">
+      <!-- Le pack -->
+      <section class="ouv-scene">
+        <div class="pack-zone" id="pack-zone">
+          <div class="pack" id="pack">
+            <div class="pack-corps">
+              <i class="pack-holo"></i>
+              <div class="pack-bandes"><i style="--c:#A8E600"></i><i style="--c:#9B7FD9"></i><i style="--c:#1F6FB2"></i><i style="--c:#B3263A"></i><i style="--c:#E0A030"></i></div>
+              <span class="pack-logo">JDC</span>
+              <span class="pack-sous">5 cartes</span>
+            </div>
+            <div class="pack-haut"><i class="pack-holo"></i></div>
+          </div>
+          <div class="pack-ombre"></div>
+        </div>
+        <div class="ouv-etat" id="etat"></div>
+      </section>
+
+      <!-- Infos -->
+      <aside class="ouv-infos">
+        <div class="panneau-verre">
+          <h3>Dans un pack</h3>
+          <p class="ouv-regle"><b>5 cartes</b> : 1 ou 2 créatures, le reste en capacités, de toutes les familles.</p>
+          <div class="chances" id="chances"></div>
+          <p class="ouv-note">Plus une carte est loin dans sa famille, plus elle est rare.</p>
+        </div>
+        <div class="panneau-verre">
+          <h3>Ma collection</h3>
+          <div class="progression colonne" id="progression"></div>
+          <a class="btn" href="classeur.html">Voir mon classeur</a>
+        </div>
+        <div class="panneau-verre">
+          <h3>Les doubles</h3>
+          <p class="ouv-note">Avec <b>5 exemplaires en trop</b> d'une carte, dans le classeur tu peux soit l'<b>échanger</b> contre une carte que tu n'as pas (de rareté proche), soit la rendre <b class="txt-holo">brillante</b>.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Révélation des cartes -->
+  <div class="revelation cache" id="revelation">
+    <div class="rev-fond"></div>
+    <div class="rev-rayons"></div>
+    <div class="rev-cartes" id="rev-cartes"></div>
+    <div class="rev-bas">
+      <p class="rev-aide" id="rev-aide">Clique sur les cartes pour les retourner</p>
+      <div class="rev-boutons">
+        <button class="btn" id="tout-retourner">Tout retourner</button>
+        <a class="btn" href="classeur.html" id="vers-classeur" hidden>Voir mon classeur</a>
+        <button class="btn plein" id="fermer-rev" hidden>Continuer</button>
+      </div>
+    </div>
+  </div>
+  <div id="effets" class="effets-page"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/collection.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/classeur.js"></script>
+  <script src="js/ouverture.js"></script>
+</body>
+</html>

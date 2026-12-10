@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDC · Règles</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="page app" data-page="regles">
+  <div class="fond"></div>
+  <nav id="nav" data-page="regles"></nav>
+
+  <main class="contenu etroit">
+    <header class="titre-page">
+      <div><h1>Règles</h1><p>Tout ce qu'il faut savoir pour jouer, en 5 minutes.</p></div>
+    </header>
+
+    <div class="regles">
+      <nav class="sommaire" id="sommaire">
+        <a href="#principe">Le principe</a>
+        <a href="#materiel">Ton matériel</a>
+        <a href="#debut">Début de partie</a>
+        <a href="#tour">Un tour de jeu</a>
+        <a href="#cible">Choisir sa cible</a>
+        <a href="#initiative">L'Initiative</a>
+        <a href="#garde">Garde et Changement</a>
+        <a href="#capacite">Poser une capacité</a>
+        <a href="#ko">KO et victoire</a>
+        <a href="#decks">Construire un deck</a>
+        <a href="#modes">Modes de jeu</a>
+        <a href="#collection">Packs et collection</a>
+      </nav>
+
+      <div class="regles-corps">
+        <section id="principe" class="bloc-regle">
+          <span class="num">01</span>
+          <h2>Le principe</h2>
+          <p>Un duel à <b>2 créatures contre 2</b>. À chaque tour, les deux joueurs programment <b>en secret</b> l'action de chacune de leurs créatures, puis tout se révèle en même temps et se résout dans l'ordre d'<b>Initiative</b>.</p>
+          <p>Personne ne peut s'adapter au choix de l'autre : il faut lire le plateau et deviner ce que l'adversaire va faire.</p>
+        </section>
+
+        <section id="materiel" class="bloc-regle">
+          <span class="num">02</span>
+          <h2>Ton matériel</h2>
+          <div class="trio">
+            <div><b>4 créatures</b><span>Chacune a des PV, une Vitesse, un Type et un Attribut, et 2 emplacements de capacité, gauche et droite.</span></div>
+            <div><b>20 capacités</b><span>Ta pioche. Chaque capacité a des dégâts, un bonus de Vitesse, parfois un effet, et se pose à gauche ou à droite.</span></div>
+            <div><b>7 cartes de base</b><span>4 Ordres, 2 Gardes et 1 Changement. Elles reviennent toujours en main après usage.</span></div>
+          </div>
+          <div class="cartes-base">
+            <img data-carte="ordre_1G" alt="Ordre"><img data-carte="ordre_2D" alt="Ordre"><img data-carte="garde" alt="Garde"><img data-carte="changement" alt="Changement">
+          </div>
+        </section>
+
+        <section id="debut" class="bloc-regle">
+          <span class="num">03</span>
+          <h2>Début de partie</h2>
+          <ol>
+            <li>Choisis ton deck, puis les <b>2 créatures</b> qui commencent sur le terrain.</li>
+            <li>Les 2 autres restent cachées dans ta main : l'adversaire ne les découvre qu'en entrant en jeu.</li>
+            <li>Tu commences avec <b>3 capacités</b> en main, et tu en pioches <b>1 au début de chaque tour</b>.</li>
+          </ol>
+        </section>
+
+        <section id="tour" class="bloc-regle">
+          <span class="num">04</span>
+          <h2>Un tour de jeu</h2>
+          <p>Chaque créature fait <b>une seule action</b> par tour. Tu poses une carte pour chacune :</p>
+          <ul class="puces-regle">
+            <li><b>Un Ordre</b> : la créature utilise sa capacité de gauche ou de droite.</li>
+            <li><b>Une nouvelle capacité</b> : elle s'équipe et agit tout de suite.</li>
+            <li><b>Une Garde</b> : la créature se protège.</li>
+            <li><b>Le Changement</b> : la créature part à l'abri et une autre la remplace (1 seul par tour).</li>
+          </ul>
+          <p>Quand les deux joueurs sont prêts, tout se révèle et se résout dans cet ordre : <b>Changement</b>, puis <b>Gardes</b>, puis <b>capacités</b> par Initiative.</p>
+        </section>
+
+        <section id="cible" class="bloc-regle">
+          <span class="num">05</span>
+          <h2>Choisir sa cible</h2>
+          <p>Chaque attaque vise soit la créature adverse <b>en face</b>, soit l'autre créature adverse, <b>en biais</b>. Sur les cartes, la flèche ↑ vise en face et les flèches ↙ ↘ visent en biais.</p>
+          <p>Ton adversaire ne voit pas ta cible avant la révélation.</p>
+        </section>
+
+        <section id="initiative" class="bloc-regle">
+          <span class="num">06</span>
+          <h2>L'Initiative</h2>
+          <div class="formule"><span>Vitesse de la créature</span><i>+</i><span>bonus de la capacité</span><i>=</i><b>Initiative</b></div>
+          <p>L'Initiative la plus haute agit en premier. Le bonus peut être négatif. En cas d'égalité entre les deux joueurs, un pile ou face décide.</p>
+          <p class="exemple">Exemple : une créature de Vitesse 1 qui utilise une capacité à +3 agit à 4.</p>
+        </section>
+
+        <section id="garde" class="bloc-regle">
+          <span class="num">07</span>
+          <h2>Garde, Changement et Zone safe</h2>
+          <div class="duo">
+            <div><h3>Garde</h3><p>La créature est <b>immunisée</b> à toutes les capacités ce tour-ci, mais elle n'agit pas. Pas de Garde 2 tours de suite sur la même créature.</p></div>
+            <div><h3>Changement</h3><p>La créature part en <b>Zone safe</b> et une créature de ta main ou de la Zone safe la remplace. La remplaçante n'agit pas ce tour-ci. Les capacités de la créature qui sort reviennent en main.</p></div>
+          </div>
+          <p>La Zone safe a <b>2 places</b>. Une créature à l'abri ne peut ni être visée ni agir, et elle garde ses dégâts.</p>
+        </section>
+
+        <section id="capacite" class="bloc-regle">
+          <span class="num">08</span>
+          <h2>Poser une capacité</h2>
+          <ul class="puces-regle">
+            <li>Une créature n'équipe que des capacités <b>de son Type</b>, ou <b>Neutres</b>.</li>
+            <li>La capacité va à gauche ou à droite, comme indiqué sur la carte. L'ancienne capacité de cet emplacement part au cimetière.</li>
+            <li>Les capacités posées restent visibles : l'adversaire sait ce que ta créature <i>peut</i> faire, pas ce qu'elle <i>va</i> faire.</li>
+          </ul>
+        </section>
+
+        <section id="ko" class="bloc-regle">
+          <span class="num">09</span>
+          <h2>KO et victoire</h2>
+          <p>Une créature est <b>KO</b> quand ses dégâts atteignent ses PV. Elle part au cimetière et une créature de ta main ou de la Zone safe prend sa place : tu as toujours 2 créatures sur le terrain tant qu'il t'en reste.</p>
+          <p>Tu <b>gagnes</b> quand ton adversaire n'a plus aucune créature. Si les deux camps tombent en même temps, c'est une égalité.</p>
+        </section>
+
+        <section id="decks" class="bloc-regle">
+          <span class="num">10</span>
+          <h2>Construire un deck</h2>
+          <ul class="puces-regle">
+            <li><b>4 créatures</b> différentes, de n'importe quels Types.</li>
+            <li><b>20 capacités</b>, <b>2 exemplaires</b> maximum par capacité.</li>
+            <li>Chaque capacité doit être Neutre, ou du Type d'au moins une de tes créatures.</li>
+            <li>Les decks de départ sont toujours jouables. Pour tes propres decks, tu utilises les cartes de ta collection.</li>
+          </ul>
+          <a class="btn" href="decks.html">Ouvrir l'atelier des decks</a>
+        </section>
+
+        <section id="modes" class="bloc-regle">
+          <span class="num">11</span>
+          <h2>Modes de jeu</h2>
+          <div class="trio">
+            <div><b>Partie rapide</b><span>Ton deck contre un joueur au hasard, sans enjeu. Aussi en privé avec un code.</span></div>
+            <div><b>Draft</b><span>3 decks tirés au hasard, 1 minute pour en choisir un. En public ou en privé.</span></div>
+            <div><b>Classé</b><span>Ton deck, ton Elo en jeu : Bronze, Argent, Or, Diamant, Légende.</span></div>
+          </div>
+          <p>L'<b>Entraînement</b> contre le bot est toujours disponible, même sans compte.</p>
+        </section>
+
+        <section id="collection" class="bloc-regle">
+          <span class="num">12</span>
+          <h2>Packs et collection</h2>
+          <p>Un <b>pack de 5 cartes</b> toutes les 6 heures dans l'onglet Ouverture : 1 ou 2 créatures, le reste en capacités. Les cartes de fin de famille sont les plus rares.</p>
+          <p>Avec <b>5 exemplaires en trop</b> d'une carte, tu peux l'échanger contre une carte qui te manque, ou la rendre <b class="txt-holo">brillante</b>.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/collection.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    // Images des cartes de base + sommaire qui suit la lecture
+    document.querySelectorAll('[data-carte]').forEach(im => { if (PAGES[im.dataset.carte]) im.src = imageDe(im.dataset.carte); else im.remove(); });
+    const liens = [...document.querySelectorAll('#sommaire a')];
+    const obs = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) liens.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('.bloc-regle').forEach(s => obs.observe(s));
+  </script>
+</body>
+</html>

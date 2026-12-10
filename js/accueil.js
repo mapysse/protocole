@@ -3,8 +3,10 @@
   const $ = (s) => document.querySelector(s);
   let profil = null;
 
-  // Éventail de cartes en fond (une créature par famille)
-  const ids = Object.values(TYPES).map(T => T.creatures[0].id);
+  // Éventail de cartes en fond
+  // 5 cartes tirées au hasard (créatures et capacités) à chaque visite
+  const ids = Object.values(TYPES).flatMap(T => [...T.creatures, ...T.caps].map(c => c.id)).filter(id => PAGES[id])
+    .sort(() => Math.random() - .5).slice(0, 5);
   $('#eventail').innerHTML = ids.map((id, i) => `<img src="${imageDe(id)}" alt="" style="--i:${i - 2}">`).join('');
   document.querySelectorAll('[data-carte]').forEach(im => { if (PAGES[im.dataset.carte]) im.src = imageDe(im.dataset.carte); else im.remove(); });
 
@@ -29,8 +31,8 @@
   async function demarrer() {
     if (!sb) { toast('Connexion à Supabase impossible (pas d\'internet ?). L\'entraînement contre le bot marche quand même.', true); montrer('#etape-menu'); return; }
     profil = await moi().catch(() => null);
-    if (!profil) { montrer('#etape-pseudo'); $('#pseudo').focus(); return; }
-    $('#nom').textContent = profil.pseudo;
+    if (!profil) { montrer('#etape-pseudo'); $('#c-pseudo').focus(); return; }
+    if ($('#nom')) $('#nom').textContent = profil.pseudo;
     afficherElo();
     montrer('#etape-menu');
     // Code dans le lien (index.html?code=ABCDE) : on rejoint directement
@@ -38,14 +40,53 @@
     listerParties();
   }
 
-  // ----- Pseudo -----
-  $('#entrer').onclick = async () => {
+  // ----- Arrivée : créer un compte (mis en avant), se connecter, ou jouer en invité -----
+  const formBv = (k) => {
+    document.querySelectorAll('.bv-form').forEach(f => f.classList.toggle('cache', f.dataset.form !== k));
+    document.querySelectorAll('[data-bv]').forEach(b => b.classList.toggle('on', b.dataset.bv === k));
+    $('.bv-onglets').classList.toggle('cache', k === 'pseudo');
+    $('#bv-invite').innerHTML = k === 'pseudo' ? '<span>←</span> créer un compte plutôt' : 'ou jouer en invité, sans compte <span>→</span>';
+    const f = document.querySelector(`.bv-form[data-form="${k}"]`); f.classList.remove('entre'); void f.offsetWidth; f.classList.add('entre');
+    const i = f.querySelector('input'); if (i) i.focus();
+  };
+  document.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => formBv(b.dataset.bv));
+  $('#bv-invite').onclick = () => formBv($('.bv-form[data-form="pseudo"]').classList.contains('cache') ? 'pseudo' : 'creer');
+  const occupe = (f, oui) => { const b = f.querySelector('button[type=submit]'); b.disabled = oui; };
+
+  $('.bv-form[data-form="creer"]').onsubmit = async (e) => {
+    e.preventDefault(); const f = e.target;
+    const pseudo = $('#c-pseudo').value.trim(), email = $('#c-email').value.trim(), mdp = $('#c-mdp').value;
+    if (pseudo.length < 2) return toast('Pseudo : au moins 2 caractères.', true);
+    if (!/^\S+@\S+\.\S+$/.test(email)) return toast('E-mail invalide.', true);
+    if (mdp.length < 6) return toast('Mot de passe : 6 caractères minimum.', true);
+    occupe(f, true);
+    try {
+      const { data, error } = await sb.auth.signUp({ email, password: mdp, options: { emailRedirectTo: location.href.replace(/index\.html.*$|\?.*$/, '') + 'profil.html' } });
+      if (error) throw error;
+      if (!data.session) { toast('Compte créé : ouvre le lien reçu par e-mail, puis connecte-toi.'); formBv('connexion'); $('#l-email').value = email; return; }
+      profil = await seConnecter(pseudo); Effets.son.victoire(); Nav.majMoi(); toast('Bienvenue ' + pseudo + ' !'); demarrer();
+    } catch (err) { Effets.son.erreur(); toast(/registered|already/i.test(err.message) ? 'Cet e-mail a déjà un compte : connecte-toi.' : err.message, true); }
+    finally { occupe(f, false); }
+  };
+  $('.bv-form[data-form="connexion"]').onsubmit = async (e) => {
+    e.preventDefault(); const f = e.target;
+    occupe(f, true);
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-mdp').value });
+      if (error) throw error;
+      profil = await moi().catch(() => null);
+      if (!profil) { $('#bv-pseudo-intro').textContent = 'Dernière étape : choisis ton pseudo.'; formBv('pseudo'); return; }
+      Effets.son.victoire(); Nav.majMoi(); demarrer();
+    } catch (err) { Effets.son.erreur(); toast(/invalid/i.test(err.message) ? 'E-mail ou mot de passe incorrect.' : err.message, true); }
+    finally { occupe(f, false); }
+  };
+  $('.bv-form[data-form="pseudo"]').onsubmit = async (e) => {
+    e.preventDefault();
     const p = $('#pseudo').value.trim();
     if (p.length < 2) return toast('Au moins 2 caractères.', true);
     try { profil = await seConnecter(p); Effets.son.pose(); Nav.majMoi(); demarrer(); }
-    catch (e) { toast(e.message, true); }
+    catch (err) { toast(err.message, true); }
   };
-  $('#pseudo').onkeydown = (e) => { if (e.key === 'Enter') $('#entrer').click(); };
 
   // ----- Salon : partie privée (code) ou publique (recherche automatique) -----
   const MODES = { detente: 'Détente', draft: 'Draft', classe: 'Classé' };
