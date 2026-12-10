@@ -645,3 +645,22 @@ html { scroll-behavior: smooth; }
 .exemple { padding: 10px 14px; border-radius: 12px; border-left: 3px solid var(--or); background: rgba(240,207,142,.06); font-size: 14px; }
 .bloc-regle .btn { display: inline-block; margin-top: 4px; text-decoration: none; }
 .bv-carte .bv-invite { display: block; margin: 12px auto 0; }
+
+/* Brillant v2 : plus visible (arc-en-ciel qui balaie, éclat blanc, paillettes, lisere irisé) */
+.holo { opacity: 1; mix-blend-mode: normal; background: none; animation: none; }
+.holo::before { content: ''; position: absolute; inset: 0; border-radius: inherit; mix-blend-mode: color-dodge; opacity: .5;
+  background:
+    linear-gradient(110deg, transparent 38%, rgba(255,255,255,.8) 47%, rgba(255,255,255,0) 55%) ,
+    linear-gradient(115deg, transparent 0%, rgba(255,0,150,.45) 12%, transparent 24%, rgba(255,200,0,.4) 36%, transparent 48%, rgba(0,255,170,.4) 60%, transparent 72%, rgba(80,160,255,.45) 84%, transparent 96%);
+  background-size: 250% 250%, 300% 300%; animation: holoBalaye 3.2s ease-in-out infinite, holoArc 6s linear infinite; }
+.holo::after { background-image: radial-gradient(circle, #fff 0 1.2px, transparent 2px), radial-gradient(circle, #fff 0 .9px, transparent 1.6px), radial-gradient(circle, #ffe9a8 0 1px, transparent 1.8px);
+  background-size: 41px 47px, 29px 31px, 57px 53px; background-position: 0 0, 13px 17px, 30px 5px; mix-blend-mode: screen; animation: etincelles 1.8s ease-in-out infinite; }
+@keyframes holoBalaye { 0% { background-position: 130% 0, 0% 50%; } 55%, 100% { background-position: -40% 0, 100% 50%; } }
+@keyframes holoArc { to { filter: hue-rotate(360deg); } }
+.vignette[data-brillant] .tilt, .loupe-carte .tilt:has(.holo) { box-shadow: 0 10px 26px rgba(0,0,0,.5), 0 0 0 2px transparent, 0 0 26px rgba(200,140,255,.45); }
+.vignette[data-brillant] .tilt::after, .loupe-carte .tilt:has(.holo)::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 2.5px; pointer-events: none;
+  background: conic-gradient(from var(--ang, 0deg), #ff6bd0, #ffe06b, #6bffc8, #6bc6ff, #c56bff, #ff6bd0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: lisere 3s linear infinite; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes lisere { to { --ang: 360deg; } }
