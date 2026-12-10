@@ -361,8 +361,30 @@ const Plateau = (() => {
     html += lignes.length ? `<div class="zcaps">${lignes.join('')}</div>` : `<div class="zcaps"><div class="zcap vide">Vitesse de base <b>${c.def.vit}</b> · aucune capacité posée</div></div>`;
     return html;
   }
+  // Fiche d'une capacité (lisible même quand la carte est à l'envers sur le plateau)
+  function infosCapa(uid) {
+    let k = null, porteur = null;
+    for (const p of G.players) {
+      k = k || p.hand.find(x => x.uid === uid) || p.grave.find(x => x.uid === uid);
+      for (const c of p.creatures) for (const sd of ['G', 'D']) if (c.slots[sd] && c.slots[sd].uid === uid) { k = c.slots[sd]; porteur = c; }
+    }
+    if (!k) { const pl = plan.find(x => x && x.ref === 'k:' + uid); if (pl) k = pl.action.card; }
+    if (!k) return '';
+    const cap = k.cap, sens = NO_TARGET.includes(cap.id) ? null : (k.sens || null);
+    return `<div class="zcaps"><div class="zcap"><div class="znom"><span class="zcote">${cap.cote === 'G' ? '◀' : '▶'}</span>${cap.nom}</div>
+      <div class="zstats"><span class="zdmg">${cap.dmg}<small>${cap.dmg > 1 ? 'dégâts' : 'dégât'}</small></span><span class="zvit">${cap.init > 0 ? '+' : ''}${cap.init}<small>vitesse</small></span>
+      <span class="zcible">${cap.cote === 'G' ? 'côté gauche' : 'côté droit'}${porteur ? ` · sous <b>${porteur.def.nom}</b>` : ''}${porteur && sens ? ` · ${sens === 'face' ? 'en face' : 'en biais'}` : ''}${porteur && !sens ? ' · sans cible' : ''}</span></div>
+      ${cap.effet ? `<div class="zeffet"><small>Effet</small>${cap.effet}</div>` : ''}</div></div>`;
+  }
   function montrerZoom(img, envers, cle) {
     const z = $('#zoom');
+    envers = false;   // dans le zoom, la carte est toujours à l'endroit
+    if (cle && cle[0] === 'k' && G) {
+      const fiche = infosCapa(+cle.slice(1));
+      z.classList.remove('active', 'epingle'); z.classList.toggle('infos', !!fiche);
+      z.innerHTML = `<img src="${img}" alt="">` + fiche; z.classList.add('on'); clearTimeout(z._t); z._t = setTimeout(zoomRetour, choisie ? 1500 : 4000);
+      return;
+    }
     const infos = cle && cle[0] === 'c' && G ? infosCreature(+cle.slice(1)) : '';
     z.classList.remove('active'); z.classList.toggle('infos', !!infos);
     z.innerHTML = (infos ? `<div class="zhaut">${infos.split('</div>')[0]}</div>` : '') + `<img src="${img}" class="${envers ? 'envers' : ''}" alt="">` + (infos ? infos.slice(infos.indexOf('</div>') + 6) : ''); z.classList.add('on'); z.classList.remove('epingle'); clearTimeout(z._t); z._t = setTimeout(zoomRetour, choisie ? 1500 : 4000); }
