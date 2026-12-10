@@ -331,3 +331,5 @@
 #zoom.epingle img { box-shadow: 0 30px 70px rgba(0,0,0,.7), 0 0 0 2px var(--or), 0 0 40px rgba(240,207,142,.35) !important; }
 #zoom .zepingle { margin-bottom: 10px; padding: 7px 12px; border-radius: 999px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #2a1b05;
   background: linear-gradient(180deg, #fbe7bd, var(--or) 55%, var(--or-fonce)); box-shadow: 0 8px 24px rgba(240,207,142,.3); }
+#zoom .zeffet { margin-top: 7px; font-size: 13px; line-height: 1.4; color: #e2ddd4; }
+#zoom .zeffet small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--or); margin-bottom: 2px; }
