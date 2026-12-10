@@ -333,3 +333,8 @@
   background: linear-gradient(180deg, #fbe7bd, var(--or) 55%, var(--or-fonce)); box-shadow: 0 8px 24px rgba(240,207,142,.3); }
 #zoom .zeffet { margin-top: 7px; font-size: 13px; line-height: 1.4; color: #e2ddd4; }
 #zoom .zeffet small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--or); margin-bottom: 2px; }
+.piece.visee-th .tilt { box-shadow: 0 0 0 3px #ff7a6a, 0 0 34px rgba(255,110,95,.55), 0 18px 40px rgba(0,0,0,.6) !important; }
+.piece .tag-visee { position: absolute; left: 50%; top: -14px; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none; z-index: 5;
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(180deg, rgba(90,28,28,.95), rgba(40,12,14,.95));
+  border: 1px solid rgba(255,140,120,.55); box-shadow: 0 10px 26px rgba(0,0,0,.5); animation: tag-entree .3s cubic-bezier(.2,1.4,.4,1); }
+@keyframes tag-entree { from { opacity: 0; transform: translate(-50%, -70%) scale(.9); } }
