@@ -1,0 +1,148 @@
+/* ===== Direction artistique : couche de finition chargée en dernier sur toutes les pages =====
+   Ne change aucune mise en page : seulement couleurs, matières, reflets et typo.
+   Pour revenir à l'ancien rendu, il suffit d'enlever la ligne <link … da.css> des pages. */
+
+:root {
+  /* Encre froide et profonde, or champagne plus lumineux */
+  --nuit: #07070b;
+  --encre: #101017;
+  --panneau: rgba(17, 17, 26, .66);
+  --panneau-clair: rgba(255, 255, 255, .04);
+  --trait: rgba(255, 255, 255, .075);
+  --texte: #f5f3ef;
+  --doux: #9d9aab;
+  --or: #f0cf8e;
+  --or-fonce: #bf8f47;
+  --ombre: 0 24px 60px rgba(0, 0, 0, .5);
+
+  /* Matière « verre » partagée par tous les panneaux */
+  --verre: linear-gradient(180deg, rgba(34, 34, 48, .64), rgba(14, 14, 21, .7));
+  --verre-bord: rgba(255, 255, 255, .085);
+  --verre-ombre: 0 18px 50px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .015);
+}
+
+html, body { font-feature-settings: 'tnum' 1, 'kern' 1; letter-spacing: .005em; text-rendering: optimizeLegibility; }
+::selection { background: rgba(240, 207, 142, .35); color: #fff; }
+
+/* ---------- Fond : encre profonde, deux lueurs d'aurore, grain fin ---------- */
+.fond { background:
+  radial-gradient(ellipse 65% 55% at 50% 46%, #1b1a27 0%, #0e0e15 58%, #050508 100%) !important; }
+.fond::before { content: ''; position: absolute; inset: -10%; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 18% 12%, rgba(124, 112, 255, .13), transparent 70%),
+    radial-gradient(34% 30% at 86% 84%, rgba(240, 190, 120, .09), transparent 70%),
+    radial-gradient(30% 26% at 92% 8%, rgba(70, 160, 230, .07), transparent 70%);
+  filter: blur(20px); animation: aurore 26s ease-in-out infinite alternate; }
+@keyframes aurore { to { transform: translate(2%, -2%) scale(1.06); } }
+.fond::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+  opacity: .055 !important; filter: none !important; mix-blend-mode: overlay; }
+
+/* ---------- Tapis : feutre froid, liseré champagne ---------- */
+#tapis { background: linear-gradient(180deg, #1a1a25, #12121a 50%, #1a1a25) !important;
+  box-shadow: 0 60px 120px rgba(0,0,0,.7), inset 0 0 0 1.5px rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.06), inset 0 0 140px rgba(0,0,0,.6) !important; }
+#tapis::before { border-color: rgba(240, 207, 142, .13) !important; }
+#tapis::after { background: linear-gradient(90deg, transparent, rgba(240, 207, 142, .6), rgba(255, 245, 220, .9) 50%, rgba(240, 207, 142, .6), transparent) !important; }
+.table3d .tapis { background: linear-gradient(180deg, #1c1c27, #121219) !important; }
+.table3d .tapis::before { border-color: rgba(240, 207, 142, .12) !important; }
+
+/* ---------- Panneaux en verre ---------- */
+.plaque, .outils button, #legende span, .aide, #journal, .panneau, .tuile, .toast, .coin,
+#zoom .zpv, #zoom .zcap, #zoom .activation, .zoom-equipe .ze-infos {
+  background: var(--verre) !important; border-color: var(--verre-bord) !important;
+  box-shadow: var(--verre-ombre) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); }
+.plaque { border-radius: 24px; }
+.plaque .avatar { box-shadow: 0 0 0 3px #0d0d14, 0 0 0 5px color-mix(in srgb, var(--c) 65%, transparent), 0 0 24px color-mix(in srgb, var(--c) 35%, transparent), 0 8px 20px rgba(0,0,0,.5) !important; }
+.plaque small, #zoom .activation small, .archetype b { letter-spacing: .1em; text-transform: uppercase; font-size: 11px !important; }
+.plaque .pips i.vie { background: linear-gradient(180deg, #fff6dc, var(--or) 60%, var(--or-fonce)) !important; box-shadow: 0 0 10px rgba(240, 207, 142, .45) !important; }
+.aide { border-color: rgba(240, 207, 142, .28) !important; }
+.outils button:hover { border-color: rgba(255,255,255,.25) !important; background: linear-gradient(180deg, rgba(50,50,68,.7), rgba(20,20,30,.75)) !important; }
+#zoom.active .activation { border-color: color-mix(in srgb, var(--c) 55%, transparent) !important;
+  box-shadow: var(--verre-ombre), 0 0 40px color-mix(in srgb, var(--c) 22%, transparent) !important; }
+.archetype { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+
+/* Tuiles de l'accueil : verre + reflet qui suit le survol */
+.tuile:hover { box-shadow: var(--verre-ombre), 0 24px 50px rgba(0,0,0,.5), 0 0 36px color-mix(in srgb, var(--c) 30%, transparent) !important;
+  border-color: color-mix(in srgb, var(--c) 60%, transparent) !important; }
+
+/* ---------- Boutons : pilules, reflet qui balaie au survol ---------- */
+.btn { border-radius: 999px; overflow: hidden; isolation: isolate; border-color: rgba(255,255,255,.12);
+  background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.025)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.btn::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); transform: translateX(-120%); }
+.btn:hover:not(:disabled)::after { transform: translateX(120%); transition: transform .7s ease; }
+.btn.plein { background: linear-gradient(180deg, #fbe7bd, var(--or) 50%, var(--or-fonce)); color: #2a1b05; border-color: rgba(255, 236, 190, .7);
+  box-shadow: 0 10px 28px rgba(240, 207, 142, .25), inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 6px rgba(120, 70, 10, .25); }
+.btn.plein::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.6) 50%, transparent 65%); }
+.btn.plein:disabled { filter: saturate(.4) brightness(.7); opacity: .55; }
+
+/* Bouton Prêt : or champagne, reflet en arc */
+#pret { background: radial-gradient(circle at 50% 28%, #fff1d0, var(--or) 46%, var(--or-fonce) 100%) !important;
+  box-shadow: 0 0 0 6px rgba(12,12,18,.96), 0 0 0 7.5px rgba(240,207,142,.55), 0 20px 46px rgba(0,0,0,.65), inset 0 -10px 22px rgba(110,64,8,.35), inset 0 6px 12px rgba(255,255,255,.5) !important; }
+#pret::after { content: ''; position: absolute; left: 18%; right: 18%; top: 8%; height: 34%; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
+#pret:disabled::after { opacity: .3; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(12,12,18,.96), 0 0 0 7.5px rgba(240,207,142,.95), 0 0 56px rgba(240,207,142,.5), 0 20px 46px rgba(0,0,0,.65), inset 0 -10px 22px rgba(110,64,8,.35), inset 0 6px 12px rgba(255,255,255,.5); } }
+
+/* ---------- Cartes : reflet holographique qui suit la souris ---------- */
+.piece .reflet { mix-blend-mode: normal !important;
+  background:
+    radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.34), transparent 45%),
+    linear-gradient(115deg, transparent 20%, rgba(130, 220, 255, .16) 38%, rgba(255, 170, 235, .14) 48%, rgba(255, 236, 170, .16) 58%, transparent 76%) !important;
+  background-size: 100% 100%, 220% 220% !important;
+  background-position: center, calc(100% - var(--gx, 50%)) calc(100% - var(--gy, 50%)) !important; }
+.piece .tilt { box-shadow: 0 12px 26px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.04); }
+.piece.interactive:hover .tilt { box-shadow: 0 24px 48px rgba(0,0,0,.6), 0 0 0 2px rgba(255, 240, 205, .6), 0 0 30px rgba(240, 207, 142, .32) !important; }
+.dos-carte { background: radial-gradient(circle at 50% 40%, #23222f, #111118 75%) !important; }
+.dos-carte::before { border-color: rgba(240, 207, 142, .38) !important; }
+
+/* Zoom et choix d'équipe : bord lumineux discret sur la grande carte */
+#zoom img, .zoom-equipe img { box-shadow: 0 30px 70px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.1), 0 0 60px rgba(124,112,255,.08) !important; }
+.choix .option img { box-shadow: 0 16px 34px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); }
+.choix .option:hover { filter: drop-shadow(0 0 24px rgba(240, 207, 142, .35)) !important; }
+.choix .option.pris { outline-color: var(--or); }
+.types button { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+
+/* ---------- Typo ---------- */
+.boite h2, #journal h3 { letter-spacing: .05em !important; }
+.logo { background: linear-gradient(100deg, #fff7e2 0%, var(--or) 30%, #fff3d4 45%, var(--or) 60%, var(--or-fonce) 100%) !important;
+  background-size: 220% 100% !important; -webkit-background-clip: text !important; background-clip: text !important;
+  animation: entree .9s cubic-bezier(.2,1.3,.4,1), eclat-logo 7s ease-in-out 1s infinite !important; }
+@keyframes eclat-logo { 0%, 60% { background-position: 100% 0; } 85%, 100% { background-position: 0% 0; } }
+.sous-titre { letter-spacing: .12em; text-transform: uppercase; font-size: 13px !important; }
+#legende span { letter-spacing: .01em; }
+
+/* ---------- Bouton Prêt : éclat au survol, chrono d'une minute sur le contour ---------- */
+#pret .eclat { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
+#pret .eclat::before { content: ''; position: absolute; top: -25%; bottom: -25%; left: -70%; width: 45%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); opacity: 0; }
+#pret span { position: relative; z-index: 1; }
+#pret:hover:not(:disabled) { filter: brightness(1.12) saturate(1.1);
+  box-shadow: 0 0 0 6px rgba(12,12,18,.96), 0 0 0 7.5px rgba(255,236,190,.95), 0 0 70px rgba(240,207,142,.65), 0 20px 46px rgba(0,0,0,.65), inset 0 -10px 22px rgba(110,64,8,.35), inset 0 6px 12px rgba(255,255,255,.5) !important; }
+#pret:hover:not(:disabled) .eclat::before { animation: eclat-pret 1.3s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes eclat-pret { 0% { left: -70%; opacity: 0; } 15% { opacity: 1; } 60%, 100% { left: 130%; opacity: 0; } }
+
+#anneau-chrono { position: absolute; left: 50%; top: 50%; width: 186px; height: 186px; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 1; }
+#action.chrono #anneau-chrono { opacity: 1; }
+#anneau-chrono circle { fill: none; stroke-width: 5; }
+#anneau-chrono .piste { stroke: rgba(255,255,255,.08); }
+#anneau-chrono .reste { stroke: var(--or); stroke-linecap: round; stroke-dasharray: 540.4; stroke-dashoffset: 0; filter: drop-shadow(0 0 6px rgba(240,207,142,.6)); }
+#action.chrono #anneau-chrono .reste { animation: chrono-tour 60s linear forwards, chrono-couleur 60s linear forwards; }
+@keyframes chrono-tour { to { stroke-dashoffset: 540.4; } }
+@keyframes chrono-couleur { 0%, 50% { stroke: var(--or); } 75% { stroke: #ffa45c; } 100% { stroke: #ff5b5b; } }
+#action.chrono-fin #anneau-chrono .piste { stroke: rgba(255,91,91,.5); animation: chrono-fin 1s ease-in-out infinite; }
+@keyframes chrono-fin { 50% { stroke: rgba(255,91,91,.15); } }
+#action { overflow: visible; }
+#action .rappel { position: absolute; right: 0; bottom: calc(100% + 26px); white-space: nowrap; padding: 10px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; color: #fff;
+  background: linear-gradient(180deg, rgba(60,24,24,.9), rgba(30,12,14,.92)); border: 1px solid rgba(255,140,120,.45);
+  box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 30px rgba(255,91,91,.25); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  animation: rappel-entree .45s cubic-bezier(.2,1.4,.4,1); transition: opacity .35s, transform .35s; }
+#action .rappel::after { content: ''; position: absolute; right: 66px; top: 100%; border: 8px solid transparent; border-top-color: rgba(30,12,14,.92); }
+#action .rappel.sort { opacity: 0; transform: translateY(8px); }
+@keyframes rappel-entree { from { opacity: 0; transform: translateY(12px) scale(.9); } }
+#action .decompte { position: absolute; left: 50%; bottom: calc(100% + 30px); transform: translateX(-50%); min-width: 74px; padding: 6px 14px; text-align: center; border-radius: 18px;
+  font-family: var(--titre); font-size: 44px; line-height: 1; color: #fff; pointer-events: none;
+  background: linear-gradient(180deg, rgba(70,22,24,.92), rgba(32,10,12,.94)); border: 1px solid rgba(255,120,110,.55);
+  box-shadow: 0 16px 40px rgba(0,0,0,.55), 0 0 36px rgba(255,91,91,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#action .decompte.tic { animation: tic .9s cubic-bezier(.2,1.4,.4,1); }
+@keyframes tic { 0% { transform: translateX(-50%) scale(1.35); color: #ff9a8a; } 100% { transform: translateX(-50%) scale(1); } }

@@ -1,0 +1,51 @@
+// ===== Commun à toutes les pages : Supabase, connexion, plein écran =====
+// Nécessite la librairie supabase-js chargée avant (balise <script> du CDN).
+
+const SUPABASE_URL = 'https://onirrvkkhpuaixsztuyk.supabase.co';
+const SUPABASE_CLE = 'sb_publishable_Uo6ZTrb4kxSLngtwc6u8BQ_iXXzGiOH';   // clé publique : elle peut être dans le site
+
+// La session est gardée par onglet (sessionStorage) : on peut tester à 2 joueurs avec 2 onglets.
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_CLE, { auth: { storage: window.sessionStorage, persistSession: true } }) : null;
+
+const param = (nom) => new URLSearchParams(location.search).get(nom);
+const pause = (ms) => new Promise(r => setTimeout(r, ms));
+
+// Connexion invitée + profil. Renvoie { id, pseudo } ou null si pas encore de pseudo.
+async function moi() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const { data } = await sb.from('profils').select('id, pseudo').eq('id', session.user.id).maybeSingle();
+  return data;
+}
+async function seConnecter(pseudo) {
+  let { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    const { data, error } = await sb.auth.signInAnonymously();
+    if (error) throw error;
+    session = data.session;
+  }
+  const { error } = await sb.from('profils').upsert({ id: session.user.id, pseudo });
+  if (error) throw error;
+  return { id: session.user.id, pseudo };
+}
+// Appel d'une fonction Supabase avec un message d'erreur lisible
+async function rpc(nom, args) {
+  const { data, error } = await sb.rpc(nom, args);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// Plein écran : tout bouton [data-plein-ecran]
+function basculerPleinEcran() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-plein-ecran]')) basculerPleinEcran(); });
+document.addEventListener('fullscreenchange', () => document.querySelectorAll('[data-plein-ecran]').forEach(b => { b.classList.toggle('actif', !!document.fullscreenElement); if (!b.querySelector('svg')) b.textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; }));
+document.addEventListener('keydown', (e) => { if (e.key === 'f' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) basculerPleinEcran(); });
+
+// Petit message en bas de l'écran
+function toast(txt, erreur = false) {
+  const t = document.createElement('div'); t.className = 'toast' + (erreur ? ' erreur' : ''); t.textContent = txt;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+}

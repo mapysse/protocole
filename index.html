@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDC</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+</head>
+<body class="page">
+  <div class="fond"></div>
+  <div class="bruit"></div>
+  <div class="table3d"><div class="tapis"></div><div id="eventail"></div></div>
+
+  <button class="coin" data-plein-ecran>Plein écran</button>
+
+  <main class="accueil">
+    <h1 class="logo">JDC</h1>
+    <p class="sous-titre">Duel de cartes en 5 familles</p>
+
+    <!-- 1. Pseudo -->
+    <section id="etape-pseudo" class="panneau cache">
+      <label for="pseudo">Ton pseudo</label>
+      <div class="ligne"><input id="pseudo" maxlength="20" placeholder="Ex. Mathys" autocomplete="off"><button class="btn plein" id="entrer">Entrer</button></div>
+    </section>
+
+    <!-- 2. Menu -->
+    <section id="etape-menu" class="cache">
+      <p class="bonjour">Salut <b id="nom"></b> · <a href="#" id="changer">changer</a></p>
+      <div class="tuiles">
+        <button class="tuile" id="creer" style="--c: var(--protocole)"><img class="deco" data-carte="sentinelle" alt=""><span class="t">Créer une partie</span><span class="d">Tu reçois un code à envoyer à ton adversaire.</span></button>
+        <div class="tuile" style="--c: var(--essaim)"><img class="deco" data-carte="libellule" alt=""><span class="t">Rejoindre</span><span class="d">Entre le code de ton adversaire.</span>
+          <div class="ligne"><input id="code" maxlength="5" placeholder="CODE" autocomplete="off"><button class="btn" id="rejoindre">OK</button></div></div>
+        <a class="tuile" href="partie.html" style="--c: var(--nomade)"><img class="deco" data-carte="colporteur" alt=""><span class="t">Entraînement</span><span class="d">Une partie contre le bot, sans compte.</span></a>
+      </div>
+      <div id="en-cours" class="en-cours cache"><h3>Tes parties en cours</h3><div id="liste"></div></div>
+    </section>
+  </main>
+
+  <!-- Salon : on attend l'adversaire -->
+  <div id="salon" class="voile cache">
+    <div class="boite">
+      <p>Envoie ce code à ton adversaire</p>
+      <div class="gros-code" id="gros-code"></div>
+      <p><button class="btn" id="copier">Copier le code</button></p>
+      <p class="attente">En attente d'un adversaire<span class="points"><i>.</i><i>.</i><i>.</i></span></p>
+      <p><a href="#" id="annuler">Annuler</a></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/accueil.js"></script>
+</body>
+</html>

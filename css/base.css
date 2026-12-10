@@ -1,0 +1,67 @@
+/* ===== Base : polices, couleurs, boutons. Partagé par toutes les pages. ===== */
+@font-face { font-family: 'KH Interference'; src: url('../font/WOFF2/KHInterferenceTRIAL-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'KH Interference'; src: url('../font/WOFF2/KHInterferenceTRIAL-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'KH Interference'; src: url('../font/WOFF2/KHInterferenceTRIAL-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Formaxis'; src: url('../fonts/Formaxis.otf') format('opentype'); font-display: swap; }
+@font-face { font-family: 'Fraktion Mono'; src: url('../fonts/FraktionMono-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Fraktion Mono'; src: url('../fonts/FraktionMono-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Fraktion Sans'; src: url('../fonts/FraktionSans-Light.otf') format('opentype'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Fraktion Sans'; src: url('../fonts/FraktionSans-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+
+:root {
+  --protocole: #A8E600;
+  --essaim: #9B7FD9;
+  --abysse: #2F86CF;
+  --parasite: #C93A4E;
+  --nomade: #E0A030;
+  --neutre: #8A8A85;
+
+  /* Ambiance : sombre, chaude, feutrée */
+  --nuit: #0c0b0e;
+  --encre: #15131a;
+  --panneau: rgba(24, 21, 28, .78);
+  --panneau-clair: rgba(255, 255, 255, .045);
+  --trait: rgba(255, 255, 255, .08);
+  --texte: #f2eee8;
+  --doux: #a49d95;
+  --danger: #ff5b5b;
+  --soin: #7be3a6;
+  --or: #e9c27a;
+  --or-fonce: #b8893f;
+
+  --arc: linear-gradient(90deg, #7fd38a, #9B7FD9 25%, #2F86CF 45%, #C93A4E 65%, #E0A030 85%, #e9c27a);
+  --titre: 'KH Interference', 'Fraktion Sans', sans-serif;
+  --sans: 'Fraktion Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: var(--sans);
+  --ombre: 0 18px 40px rgba(0, 0, 0, .45);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--nuit); color: var(--texte); font-family: var(--sans); font-size: 15px; overflow: hidden;
+  -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+
+/* Boutons : arrondis, matière douce, lumière au survol */
+.btn {
+  position: relative; border: 1px solid rgba(255, 255, 255, .14); cursor: pointer; padding: 12px 24px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); color: var(--texte);
+  font-weight: 700; font-size: 15px; letter-spacing: .01em;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  transition: transform .18s, box-shadow .25s, background .25s, border-color .25s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(255,255,255,.28); box-shadow: 0 12px 28px rgba(0,0,0,.45), 0 0 0 4px rgba(255,255,255,.04); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.plein { background: linear-gradient(180deg, #f6d998, var(--or) 55%, var(--or-fonce)); color: #2a1c06; border-color: rgba(255,230,170,.6);
+  box-shadow: 0 8px 24px rgba(233,194,122,.25), inset 0 1px 0 rgba(255,255,255,.5); }
+.btn.plein:hover:not(:disabled) { box-shadow: 0 12px 34px rgba(233,194,122,.4), inset 0 1px 0 rgba(255,255,255,.5); }
+.btn.plein.rouge { background: linear-gradient(180deg, #ff8a7a, var(--danger)); color: #fff; border-color: rgba(255,160,150,.5); box-shadow: 0 8px 24px rgba(255,91,91,.25); }
+
+.cache { display: none !important; }
+
+/* Petit message en bas de l'écran */
+.toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 5000; padding: 12px 22px; border-radius: 14px;
+  background: rgba(24,21,28,.95); border: 1px solid var(--trait); color: var(--texte); font-size: 14px; box-shadow: var(--ombre);
+  animation: toastIn .3s cubic-bezier(.2,1.4,.4,1); }
+.toast.erreur { border-color: rgba(255,91,91,.5); color: #ffd6d0; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } }

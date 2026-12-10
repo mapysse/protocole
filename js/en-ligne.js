@@ -1,0 +1,191 @@
+// ===== Partie en ligne : brancher le plateau sur Supabase =====
+// Les deux écrans calculent chaque tour avec les mêmes règles (voir synchro.js).
+// Supabase garde : les mains et pioches (cachées), les cartes posées, les choix
+// faits pendant un tour, et l'état du plateau après chaque tour.
+
+const EnLigne = (() => {
+  let pid, part, uid, MOI, noms, G, tourEnCours = 0, fini = false;
+  const pretsAdv = new Set();
+
+  // ---------- Attendre quelque chose (temps réel + vérification toutes les 2 s) ----------
+  const reveils = new Set();
+  const reveiller = () => { for (const r of [...reveils]) r(); reveils.clear(); };
+  async function attendre(test) {
+    for (;;) {
+      if (fini) return new Promise(() => {});   // partie arrêtée : on n'avance plus
+      const v = await test();
+      if (v != null) return v;
+      await Promise.race([pause(2000), new Promise(r => reveils.add(r))]);
+    }
+  }
+  // Réessayer un appel réseau qui échoue (coupure, etc.)
+  async function essayer(f, n = 5) {
+    for (let i = 1; ; i++) {
+      try { return await f(); }
+      catch (e) { if (i >= n) throw e; console.warn(e); await pause(800 * i); }
+    }
+  }
+
+  // ---------- Lectures ----------
+  async function lirePartie() {
+    const { data, error } = await sb.from('parties').select('*').eq('id', pid).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  }
+  async function lireMain() {
+    const { data, error } = await sb.from('mains').select('cartes, creatures').eq('partie_id', pid).eq('joueur', uid).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data || { cartes: [], creatures: [] };
+  }
+  async function lireChoix(t, n) {
+    const { data } = await sb.from('choix').select('valeur').eq('partie_id', pid).eq('tour', t).eq('n', n).maybeSingle();
+    return data ? data.valeur : null;
+  }
+
+  // ---------- Construire la partie du tour ----------
+  async function construire(p) {
+    const mienne = await lireMain();
+    return Synchro.construire(p, mienne, MOI, noms, G);
+  }
+
+  // ---------- Le tour ----------
+  async function envoyer(mien) {
+    const t = part.tour; tourEnCours = t;
+    try { await rpc('programmer', { p: pid, p_cartes: mien.map(Synchro.actionVersJson) }); }
+    catch (e) { if (!/Déjà prêt/.test(e.message)) { erreur('Impossible d\'envoyer tes cartes : ' + e.message); return new Promise(() => {}); } }
+    canal && canal.send({ type: 'broadcast', event: 'pret', payload: { tour: t, joueur: MOI } });
+    const lignes = await attendre(async () => {
+      const { data } = await sb.from('programmations').select('joueur, cartes').eq('partie_id', pid).eq('tour', t);
+      if (!data || data.length < 2) return null;
+      return [part.joueur1, part.joueur2].map(j => data.find(r => r.joueur === j).cartes);
+    });
+    return Synchro.programmes(G, MOI, mien, lignes, t);
+  }
+
+  let photo = null;
+  function avantResolution(g) {
+    // progs déjà connus par le moteur : on retrouve les capacités posées par leur numéro commun
+    const posees = new Set([0, 1].map(pos => Synchro.uidPose(tourEnCours, MOI, pos)));
+    const p = g.players[MOI];
+    p.aPiocher = 0;
+    photo = { main: new Set(p.hand.filter(k => !posees.has(k.uid)).map(k => k.uid)), enMain: p.creatures.filter(c => c.zone === 'hand').map(c => c.uid) };
+    return photo;
+  }
+
+  async function apresResolution(g, avant) {
+    const t = tourEnCours;
+    const b = Synchro.bilan(g, MOI, avant);
+    const snap = Synchro.masquer(g);
+    await essayer(() => rpc('fin_tour_joueur', { p: pid, p_tour: t, p_rendues: b.rendues, p_sorties: b.sorties, p_pioches: b.pioches }));
+    const gagnant = g.over ? (g.winner === -1 ? null : [part.joueur1, part.joueur2][g.winner]) : null;
+    await essayer(() => rpc('enregistrer_tour', { p: pid, p_tour: t, p_etat: snap, p_evenements: g.log, p_gagnant: gagnant, p_fin: !!g.over }));
+    if (g.over) { fini = true; return; }
+    // On attend que le tour suivant soit ouvert, puis on repart de l'état enregistré
+    part = await attendre(async () => { const p = await lirePartie(); return p && (p.tour > t || p.statut !== 'en_cours') ? p : null; });
+    if (part.statut !== 'en_cours') { finParAbandon(); return new Promise(() => {}); }
+    if (part.etat.snap && JSON.stringify(part.etat.snap) !== JSON.stringify(snap)) console.warn('Les deux écrans ne sont pas d\'accord : on garde l\'état enregistré.');
+    const neuf = await construire(part);
+    Object.keys(G).forEach(k => delete G[k]);
+    Object.assign(G, neuf);
+  }
+
+  // ---------- Choix pendant le tour ----------
+  const choixDistant = (n) => attendre(() => lireChoix(tourEnCours, n));
+  const choixDejaFait = (n) => lireChoix(tourEnCours, n);
+  const envoyerChoix = (n, v) => essayer(() => rpc('faire_choix', { p: pid, p_tour: tourEnCours, p_n: n, p_valeur: v }));
+
+  // ---------- Abandon ----------
+  function finParAbandon() {
+    if (fini) return; fini = true;
+    const gagne = part.gagnant === uid;
+    G.over = true; G.winner = gagne ? MOI : 1 - MOI;
+    Plateau.finDePartie(gagne ? 'Ton adversaire a abandonné. ' : 'Tu as abandonné. ');
+  }
+  function demanderAbandon() {
+    const v = document.createElement('div'); v.className = 'voile';
+    v.innerHTML = `<div class="boite"><h2>Abandonner ?</h2><p>La victoire ira à ton adversaire.</p>
+      <div class="choix"><button class="btn" id="non">Continuer</button><button class="btn plein rouge" id="oui">Abandonner</button></div></div>`;
+    document.body.appendChild(v);
+    v.querySelector('#non').onclick = () => v.remove();
+    v.querySelector('#oui').onclick = async () => {
+      v.remove();
+      try { await rpc('abandonner', { p: pid }); part = await lirePartie(); finParAbandon(); } catch (e) { toast(e.message, true); }
+    };
+  }
+
+  function erreur(msg) {
+    toast(msg + ' La page va se recharger.', true);
+    setTimeout(() => location.reload(), 3500);
+  }
+
+  // ---------- Temps réel ----------
+  let canal = null;
+  function ecouter() {
+    const f = `partie_id=eq.${pid}`;
+    canal = sb.channel('partie:' + pid)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'parties', filter: `id=eq.${pid}` }, (e) => {
+        reveiller();
+        if (e.new && e.new.statut === 'abandon' && !fini) { part = { ...part, ...e.new }; finParAbandon(); }
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'programmations', filter: f }, reveiller)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'choix', filter: f }, reveiller)
+      .on('broadcast', { event: 'pret' }, ({ payload }) => {
+        if (payload.joueur === MOI) return;
+        pretsAdv.add(payload.tour);
+        if (payload.tour === part.tour) Plateau.adversairePret();
+      })
+      .subscribe();
+    // filet de sécurité : l'abandon de l'adversaire même sans temps réel
+    setInterval(async () => {
+      if (fini) return;
+      const p = await lirePartie().catch(() => null);
+      if (p && p.statut === 'abandon') { part = p; finParAbandon(); }
+    }, 6000);
+  }
+
+  // ---------- Lancement ----------
+  async function lancer(id) {
+    pid = id;
+    const profil = sb ? await moi() : null;
+    if (!profil) { location.href = 'index.html'; return; }
+    uid = profil.id;
+    part = await lirePartie();
+    if (!part) { toast('Partie introuvable.', true); setTimeout(() => location.href = 'index.html', 2000); return; }
+    if (part.statut === 'attente' || part.statut === 'equipes') { location.href = 'equipe.html?p=' + pid; return; }
+    MOI = part.joueur1 === uid ? 0 : 1;
+    const { data: profils } = await sb.from('profils').select('id, pseudo').in('id', [part.joueur1, part.joueur2]);
+    noms = [part.joueur1, part.joueur2].map(j => (profils.find(p => p.id === j) || {}).pseudo || 'Adversaire');
+
+    G = await construire(part);
+    ecouter();
+
+    // Bouton Abandonner dans la colonne
+    const ab = document.createElement('button'); ab.textContent = 'Abandon'; ab.onclick = () => { if (!fini) demanderAbandon(); };
+    document.querySelector('.outils').prepend(ab);
+
+    // Déjà prêt pour ce tour (page rechargée) ? On reprend où on en était.
+    let reprise = null;
+    if (part.statut === 'en_cours') {
+      const { data } = await sb.from('programmations').select('joueur').eq('partie_id', pid).eq('tour', part.tour).eq('joueur', uid);
+      if (data && data.length) reprise = (g, ctl) => ctl.pret();
+    } else {
+      fini = true;
+      reprise = () => {
+        if (part.statut === 'abandon') { fini = false; finParAbandon(); }
+        else { G.over = true; G.winner = part.gagnant ? (part.gagnant === part.joueur1 ? 0 : 1) : -1; Plateau.finDePartie(); }
+      };
+    }
+
+    Plateau.demarrer(G, {
+      moi: MOI,
+      envoyer, choixDistant, choixDejaFait, envoyerChoix, avantResolution, apresResolution,
+      preparerAdversaire: () => { if (pretsAdv.has(part.tour)) Plateau.adversairePret(); },
+      reprise,
+      autoMoi: param('autojeu') !== null,   // tests automatiques
+      rejouer: () => location.href = 'index.html',
+      texteRejouer: 'Retour à l\'accueil',
+    });
+  }
+
+  return { lancer };
+})();

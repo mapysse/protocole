@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDC · Ton équipe</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/plateau.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+</head>
+<body class="page">
+  <div class="fond"></div>
+  <div class="table3d basse"><div class="tapis"></div><div id="eventail"></div></div>
+  <button class="coin" data-plein-ecran>Plein écran</button>
+
+  <div class="entete">Partie <b id="code-partie"></b> · contre <b id="adv">…</b> <span class="statut-adv" id="statut-adv">choisit son équipe</span></div>
+  <div id="equipe"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/choix-equipe.js"></script>
+  <script src="js/equipe.js"></script>
+</body>
+</html>

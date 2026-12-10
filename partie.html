@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDC · Partie</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/plateau.css">
+  <link rel="stylesheet" href="css/da.css">
+</head>
+<body>
+  <div class="fond"></div>
+
+  <div id="scene">
+    <div id="emplacements"></div>
+    <svg id="fleches" viewBox="0 0 1600 900" width="1600" height="900"></svg>
+    <div id="cartes"></div>
+    <div id="legende"><span></span></div>
+    <div id="effets"></div>
+
+    <!-- Interface à plat, par-dessus le tapis -->
+    <div class="outils">
+      <button id="btn-journal" title="Journal de la partie"><svg viewBox="0 0 20 20"><path d="M5 4h10M5 8h10M5 12h7M5 16h5"/></svg></button>
+      <button data-plein-ecran title="Plein écran (F)"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg></button>
+      <button id="vitesse" title="Vitesse des animations"><b>×1</b></button>
+      <button id="son" title="Son"><svg viewBox="0 0 20 20"><path d="M4 8h3l4-3v10l-4-3H4z"/><path class="onde" d="M14 7.5a3.5 3.5 0 0 1 0 5"/><path class="barre" d="M3 3l14 14"/></svg></button>
+    </div>
+    <div id="tiroir"><div id="journal"><h3>Journal</h3></div></div>
+    <div id="zoom"></div>
+
+    <div class="plaque adv" id="plaque-adv"></div>
+    <div class="plaque moi" id="plaque-moi"></div>
+
+    <div class="aide" id="aide"></div>
+    <div id="action"><button id="pret" disabled><span>Prêt</span></button></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/synchro.js"></script>
+  <script src="js/choix-equipe.js"></script>
+  <script src="js/plateau.js"></script>
+  <script src="js/en-ligne.js"></script>
+  <script src="js/partie.js"></script>
+</body>
+</html>
