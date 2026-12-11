@@ -165,6 +165,17 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
   .pack-haut { height: 48px; }
   .pack-ombre { width: 150px; margin-top: 14px; }
   .pack.dechire .pack-haut { transform: translate(60px, -110px) rotate(38deg); }
+  /* Safari sur iPhone plante avec un pack en 3D animé + filtres + mode de fusion : ici tout reste en 2D, sans filtre */
+  .pack { transform-style: flat; filter: none !important; }
+  .pack.pret { animation: packFlotteTel 3.2s ease-in-out infinite; }
+  .pack.pret .pack-corps, .pack.pret .pack-haut { box-shadow: inset 0 0 0 6px rgba(0,0,0,.25), inset 0 0 40px rgba(240,207,142,.12), 0 0 30px rgba(240,207,142,.3); }
+  .pack.dort { opacity: .6; }
+  .pack.dort .pack-bandes { opacity: .2; }
+  .pack.tremble .pack-corps, .pack.tremble .pack-haut, .pack.dechire .pack-corps { box-shadow: inset 0 0 0 6px rgba(0,0,0,.25), inset 0 0 40px rgba(240,207,142,.2), 0 0 50px rgba(240,207,142,.6); }
+  .pack-holo { mix-blend-mode: normal; animation: none; opacity: .12; }
+  .pack-logo { filter: none; text-shadow: none; }
+  .pack-bandes i { filter: none; }
+  @keyframes packFlotteTel { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-12px) rotate(1.5deg); } }
   .ouv-etat { min-height: 0; gap: 12px; width: 100%; }
   .ouv-etat .btn.gros { width: 100%; max-width: 320px; }
   .anneau-pack { width: 128px; height: 128px; }
@@ -174,7 +185,8 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
 
   /* Révélation en pile : une carte à la fois, en grand, puis la grille des 5 */
   .revelation { gap: 18px; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
-  .rev-rayons { width: 900px; height: 900px; margin: -450px 0 0 -450px; }
+  .rev-rayons { width: 700px; height: 700px; margin: -350px 0 0 -350px; }
+  .rev-fond { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6,6,10,.94); }   /* flou plein écran + 3D : trop lourd pour Safari sur iPhone */
   .revelation.pile .rev-cartes { --w: min(64vw, 270px, calc((100dvh - 250px) * .716)); width: var(--w); aspect-ratio: 745 / 1040; display: block; gap: 0; margin-bottom: 34px; }
   .revelation.pile .rev-carte { position: absolute; inset: 0; width: auto; --d: 0;
     z-index: calc(20 - var(--d)); translate: 0 calc(var(--d) * -12px); scale: calc(1 - var(--d) * .045); transition: translate .5s cubic-bezier(.2,1.2,.4,1), scale .5s, rotate .5s, opacity .4s; }
@@ -381,3 +393,56 @@ body.integre #barre-mobile, body.integre #menu-voile { display: none !important;
   .rev-aide { font-size: 13px; }
 }
 .petit-ecran #ordre-guide { transform: translate(-50%, 0) scale(1.5); transform-origin: 50% 0; }
+
+/* ---------------------------------------------------------------------
+   Choix du deck sur téléphone en portrait (equipe.html et partie contre le bot)
+   --------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  body.page > .coin[data-plein-ecran] { display: none; }   /* pas de plein écran sur iPhone, et le bouton passait sous l'heure */
+  .entete { padding: calc(12px + env(safe-area-inset-top)) 16px 0; font-size: 13px; line-height: 1.5; }
+  .entete .mode-partie { display: table; margin: 0 auto 6px; }
+  .entete .statut-adv { margin: 6px 0 0 6px; padding: 3px 10px; font-size: 12px; }
+  #equipe { grid-template-columns: minmax(0, 1fr); }
+  .boite.equipe { padding-top: 6px; width: 100%; min-width: 0; box-sizing: border-box; }
+  .boite.equipe h2 { margin-top: 14px; font-size: 28px; }
+  .boite.equipe > p { font-size: 13.5px; line-height: 1.45; margin-bottom: 10px; }
+  /* les tuiles glissent sur une ligne ; la lueur de la tuile choisie ne doit pas être coupée en rectangle */
+  .decks-choix { max-width: 100vw; margin: 0 -16px 10px; padding: 8px 16px 18px; gap: 10px; scroll-padding: 0 16px; scroll-snap-type: x proximity; }
+  .deck-tuile { width: 138px; scroll-snap-align: start; }
+  .deck-tuile.on { box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.1); }
+  .deck-tuile .dt-types em { font-size: 10px; }
+  /* le style du deck : titre au-dessus, texte sur toute la largeur */
+  .archetype { flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; text-align: left; line-height: 1.45; }
+  .archetype b { font-size: 12px !important; }
+  .archetype span { font-size: 13px; }
+  /* les 4 créatures sur une ligne, étiquette sous chaque carte */
+  .boite.equipe .choix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 420px; margin: 6px auto 0; padding-top: 8px; }
+  .boite.equipe .choix .option { width: auto !important; padding: 0; display: block; }   /* la règle .option des pages du menu ne doit pas s'appliquer ici */
+  .boite.equipe .choix .option:hover { transform: none; }
+  .boite.equipe .choix .option .num { top: -8px; left: -6px; width: 22px; height: 22px; font-size: 12px; }
+  .boite.equipe .choix .etiquette { position: static; margin-top: 6px; font-size: 10px; line-height: 1.25; }
+  .pioche-apercu { margin-top: 22px; }
+  .pioche-apercu span { flex-basis: 100%; margin: 0 0 6px; }
+  .boite .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+  .boite .actions .btn { flex: 1; max-width: 200px; padding-left: 10px; padding-right: 10px; white-space: nowrap; font-size: 15px; }
+}
+
+/* ---------------------------------------------------------------------
+   Menu pause sur téléphone en paysage : deux colonnes, tout tient dans la hauteur
+   --------------------------------------------------------------------- */
+@media (max-height: 560px) {
+  .mp-boite { width: min(760px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: calc(100dvh - 20px); padding: 14px 16px 16px; border-radius: 20px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: repeat(4, auto) 1fr; column-gap: 14px; align-content: start; }
+  .mp-boite > * { grid-column: 1; }
+  .mp-boite > .mp-groupe { margin-top: 10px; }
+  .mp-boite > .mp-groupe:has(#mp-son) { grid-column: 2; grid-row: 1 / -1; margin-top: 0; align-self: start; }   /* réglages : colonne de droite */
+  .mp-boite > .mp-groupe:has(#mp-quitter) { grid-row: -2; align-self: end; }                                   /* Quitter : en bas à gauche */
+  .mp-tete h2 { font-size: 24px; }
+  .mp-x { width: 34px; height: 34px; }
+  .mp-note { font-size: 11px; }
+  .mp-reprendre { margin: 10px 0 0; padding: 11px; }
+  .mp-ligne { padding: 9px 12px; gap: 10px; min-height: 44px; }
+  .mp-ligne b { font-size: 14px; } .mp-ligne small { font-size: 11px; }
+  .mp-segments button { padding: 6px 8px; }
+  .mp-regles { inset: 8px; }
+}

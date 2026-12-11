@@ -673,3 +673,6 @@ html { scroll-behavior: smooth; }
 /* Règles ouvertes depuis le menu pause d'une partie : sans la barre du bas */
 body.integre .dock { display: none; }
 body.integre .contenu { padding-top: 20px; padding-bottom: 40px; }
+
+/* Éclair blanc à l'ouverture d'un pack (remplace un filtre sur tout le body, trop lourd pour Safari sur iPhone) */
+.flash-ouverture { position: fixed; inset: 0; z-index: 1400; pointer-events: none; background: radial-gradient(circle at 50% 40%, #fff3d4, rgba(255,243,212,.4) 60%, transparent); }

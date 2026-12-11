@@ -63,7 +63,9 @@
     const r = pack.getBoundingClientRect();
     Effets.son.impact(2); Effets.eclats(r.left + r.width / 2, r.top + r.height * .18, '#fff3d4', 40, 1.6);
     Effets.onde(r.left + r.width / 2, r.top + r.height * .18, '#f0cf8e');
-    document.body.animate([{ filter: 'brightness(1.8)' }, { filter: 'none' }], { duration: 450 });
+    // éclair blanc : un calque par-dessus (un filtre sur tout le body fait planter Safari sur iPhone, faute de mémoire)
+    const flash = document.createElement('div'); flash.className = 'flash-ouverture'; document.body.appendChild(flash);
+    flash.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => flash.remove();
     await new Promise(r => setTimeout(r, 650));
     reveler(cartes);
     enCours = false;
