@@ -96,3 +96,26 @@ input:focus { border-color: var(--or); box-shadow: 0 0 0 4px rgba(233,194,122,.1
 .tuile { overflow: visible; }
 .tuiles { gap: 26px; margin-top: 10px; }
 .tuile .t, .tuile .d { max-width: 210px; position: relative; }
+
+/* ----- Invitation (salon privé) : lien à partager, aperçu Discord via rejoindre.html ----- */
+.gros-code { cursor: copy; }
+.invitation-boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.invitation-boutons .btn.discret { background: transparent; border-color: transparent; box-shadow: none; color: var(--doux); }
+.invitation-boutons .btn.discret:hover { color: var(--texte); }
+.boite .invitation-aide { max-width: 420px; margin: 12px auto 20px; font-size: 13px; color: var(--doux); }
+.bv-invitation { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.4; text-align: left;
+  background: rgba(240, 207, 142, .09); border: 1px solid rgba(240, 207, 142, .3); color: var(--texte); }
+.bv-invitation b { font-family: var(--titre); letter-spacing: .08em; color: var(--or); }
+@media (max-height: 500px), (max-width: 600px) {
+  .invitation-boutons .btn { min-height: 44px; }
+  .boite .invitation-aide { font-size: 12px; margin-top: 8px; }
+}
+/* Téléphone en paysage : tout le salon tient dans l'écran */
+@media (max-height: 500px) and (orientation: landscape) {
+  #salon .boite { padding: 10px 20px; }
+  #salon .boite p { margin-bottom: 10px; }
+  #salon .gros-code { margin: 4px 0 14px; gap: 10px; }
+  #salon .gros-code span { font-size: 58px; width: 66px; padding: 6px 0; border-radius: 14px; }
+  #salon .invitation-aide { display: none; }
+  #salon .mode-salon { margin-bottom: 8px; }
+}

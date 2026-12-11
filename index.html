@@ -11,6 +11,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Protocole</title>
+  <!-- Aperçu du lien (Discord, WhatsApp, iMessage…) : image dans images/apercu/ -->
+  <meta name="description" content="Protocole, jeu de cartes en ligne : duels de créatures, decks à construire et parties entre amis.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Protocole · jeu de cartes">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Protocole">
+  <meta property="og:description" content="Jeu de cartes en ligne : duels de créatures, decks à construire et parties entre amis. Dans le navigateur, sur ordinateur et téléphone.">
+  <meta property="og:url" content="https://mapysse.github.io/protocole/">
+  <meta property="og:image" content="https://mapysse.github.io/protocole/images/apercu/apercu.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Protocole, jeu de cartes en ligne">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Protocole">
+  <meta name="twitter:description" content="Jeu de cartes en ligne : duels de créatures, decks à construire et parties entre amis.">
+  <meta name="twitter:image" content="https://mapysse.github.io/protocole/images/apercu/apercu.jpg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/da.css">
@@ -31,6 +48,7 @@
     <!-- 1. Pseudo -->
     <section id="etape-pseudo" class="bienvenue cache">
       <div class="bv-carte">
+        <div class="bv-invitation cache" id="bv-invitation">Tu es invité à une partie privée <b id="bv-code"></b>. Crée ton compte ou joue en invité : tu la rejoins juste après.</div>
         <div class="segment bv-onglets"><button data-bv="creer" class="on">Créer un compte</button><button data-bv="connexion">Se connecter</button></div>
 
         <form class="bv-form" data-form="creer" autocomplete="on">
@@ -87,9 +105,10 @@
     <div class="boite">
       <p class="mode-salon" id="mode-salon"></p>
       <div id="salon-prive">
-        <p>Envoie ce code à ton adversaire</p>
-        <div class="gros-code" id="gros-code"></div>
-        <p><button class="btn" id="copier">Copier le code</button></p>
+        <p>Envoie ce lien (ou le code) à ton adversaire</p>
+        <div class="gros-code" id="gros-code" title="Copier le code"></div>
+        <p class="invitation-boutons"><button class="btn plein" id="copier-lien">Copier le lien d'invitation</button><button class="btn cache" id="partager">Partager…</button><button class="btn discret" id="copier">Copier le code</button></p>
+        <p class="invitation-aide">Collé dans Discord, le lien affiche une carte Protocole. Un clic, et ton ami arrive directement dans la partie.</p>
       </div>
       <div id="salon-public" class="radar"><i></i><i></i><i></i><b id="chrono-file">0:00</b></div>
       <p class="attente" id="texte-attente">En attente d'un adversaire<span class="points"><i>.</i><i>.</i><i>.</i></span></p>

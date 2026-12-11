@@ -155,7 +155,8 @@ const Bilan = (() => {
     }
     function lecture(on) {
       clearInterval(minuteur); minuteur = null;
-      $('.rp-lire').textContent = on ? '❚❚' : '▶'; $('.rp-lire').classList.toggle('on', !!on);
+      const b = $('.rp-lire'); if (!b) return;   // partie sans journal : pas de lecteur (sinon la croix ne fermait rien)
+      b.textContent = on ? '❚❚' : '▶'; b.classList.toggle('on', !!on);
       if (!on) return;
       if (i >= tours.length - 1) montrer(0);
       minuteur = setInterval(() => { if (i >= tours.length - 1) return lecture(false); montrer(i + 1); }, 2600);

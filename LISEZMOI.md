@@ -14,6 +14,7 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `profil.html` : pseudo, avatar, compte (e-mail + mot de passe), statistiques, **historique des parties** (replay tour par tour du journal, script SQL 12)
 - `stats.html` : stats par carte pour l'équilibrage (taux de victoire, nombre de fois jouée), réservée aux admins (table `admins` du script 12) ; lien en bas de l'historique du Profil
 - `equipe.html?p=…` : choix de l'équipe pour une partie en ligne
+- `rejoindre.html?code=ABCDE` : lien d'invitation à partager (bouton « Copier le lien d'invitation » du salon). Il renvoie vers `index.html?code=ABCDE`, qui rejoint la partie (après le pseudo si besoin). Il porte les balises d'aperçu Discord (image `images/apercu/apercu-invitation.jpg`) ; `index.html` a les siennes (`images/apercu/apercu.jpg`). Pour refaire les images : 1200 × 630, même nom.
 - `partie.html?p=…` : la partie en ligne ; `partie.html` seul = contre le bot
 
 ## Organisation
@@ -36,6 +37,11 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `css/mobile.css` : téléphone et tablette (chargé en dernier partout) ; le plateau se joue en paysage, textes agrandis quand l'écran est petit (classe `petit-ecran`)
 - `js/accueil.js`, `js/equipe.js`, `js/partie.js` : une par page (`index.html?chercher=classe` relance une recherche, utilisé par « Rejouer »)
 - `js/bilan.js` : MVP et chiffres d'une partie, écran de fin (Revanche, Rejouer), replay du journal ; `js/stats.js` : page stats ; `css/historique.css` : leurs styles
+
+## Emotes (`js/emotes.js`, `css/emotes.css`)
+8 réactions (Salut, Bonne chance, Bien joué, Merci, Wow, Oups, Hmm, GG). Bulle dorée sur ma plaque, ou toucher ma plaque, ou touche T (1 à 8 pour envoyer). GG / Bien joué / Merci aussi sur l'écran de fin.
+En ligne : broadcast sur le canal temps réel de la partie (rien en base, pas de script SQL), seuls les identifiants de la liste passent. Anti-spam : 2,5 s entre deux envois, 4 reçues max en 10 s.
+Couper celles de l'adversaire : interrupteur dans le panneau des emotes ou dans le menu Pause (gardé dans le navigateur, `jdc-emotes-coupees`). Contre le bot, il répond parfois.
 
 ## Fin de partie en ligne : résultat vérifié par le serveur (script 12)
 Chaque écran envoie à chaque tour une empreinte du plateau. Le serveur ne déclare le gagnant (et ne donne Elo, gemmes et défis) que si les deux écrans sont d'accord. Désaccord en Classé : partie annulée, sans Elo, signalée dans `stats.html`. Si l'autre écran ne répond plus à la fin, le résultat est accepté au bout de 3 minutes.

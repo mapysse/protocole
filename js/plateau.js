@@ -945,6 +945,7 @@ const Plateau = (() => {
     v.querySelector('#rejouer').onclick = () => opts.rejouer ? opts.rejouer() : location.reload();
     const rv = v.querySelector('#revanche'); if (rv) rv.onclick = () => opts.revanche(v.querySelector('.boite'), rv);
     if (opts.apresFin) opts.apresFin(v.querySelector('.boite'));
+    if (typeof Emotes !== 'undefined' && Emotes.actif()) Emotes.ecranFin(v.querySelector('.boite'));   // GG, Bien joué, Merci
     if (gagne) { const t = setInterval(() => Effets.eclats(200 + Math.random() * 1000, 100 + Math.random() * 500, Object.values(COULEURS)[Math.floor(Math.random() * 5)], 30, 1.5), 300); setTimeout(() => clearInterval(t), 4000); }
   }
 

@@ -31,12 +31,17 @@
   async function demarrer() {
     if (!sb) { toast('Connexion à Supabase impossible (pas d\'internet ?). L\'entraînement contre le bot marche quand même.', true); montrer('#etape-menu'); return; }
     profil = await moi().catch(() => null);
-    if (!profil) { montrer('#etape-pseudo'); $('#c-pseudo').focus(); return; }
+    if (!profil) {
+      // arrivé par un lien d'invitation : on le dit, la partie sera rejointe dès le pseudo choisi
+      const c = (param('code') || '').toUpperCase();
+      if (/^[A-Z0-9]{5}$/.test(c)) { $('#bv-code').textContent = c; $('#bv-invitation').classList.remove('cache'); }
+      montrer('#etape-pseudo'); $('#c-pseudo').focus(); return;
+    }
     if ($('#nom')) $('#nom').textContent = profil.pseudo;
     afficherElo();
     montrer('#etape-menu');
     // Code dans le lien (index.html?code=ABCDE) : on rejoint directement
-    if (param('code')) { $('#code').value = param('code'); rejoindre(); }
+    if (param('code')) { $('#code').value = param('code').toUpperCase().slice(0, 5); history.replaceState(null, '', location.pathname); rejoindre(); }
     // « Rejouer » depuis la fin d'une partie publique : on relance la recherche dans le même mode
     else if (param('chercher')) { const b = document.querySelector(`[data-public="${param('chercher')}"]`); history.replaceState(null, '', location.pathname); if (b) b.click(); }
     listerParties();
@@ -125,10 +130,17 @@
       attendre(id, true, b.dataset.public);
     } catch (e) { toast(/function|schema cache/.test(e.message) ? 'Lance d\'abord le script 05 dans Supabase.' : e.message, true); }
   });
-  $('#copier').onclick = async () => {
-    const code = $('#gros-code').textContent;
-    try { await navigator.clipboard.writeText(code); toast('Code copié : ' + code); } catch { toast(code); }
-  };
+  // Invitation : un lien qui ouvre directement la partie (rejoindre.html?code=… renvoie vers index.html?code=…)
+  // rejoindre.html porte les balises d'aperçu (Discord, WhatsApp, iMessage…).
+  const lienInvitation = (code) => new URL('rejoindre.html?code=' + code, location.href.split('?')[0]).href;
+  const copier = async (txt, msg) => { try { await navigator.clipboard.writeText(txt); toast(msg); } catch { toast(txt); } };
+  $('#copier').onclick = () => copier($('#gros-code').textContent, 'Code copié : ' + $('#gros-code').textContent);
+  $('#gros-code').onclick = () => $('#copier').click();
+  $('#copier-lien').onclick = () => copier(lienInvitation($('#gros-code').textContent), 'Lien copié : colle-le dans Discord ou envoie-le à ton ami.');
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    $('#partager').classList.remove('cache');
+    $('#partager').onclick = () => { const code = $('#gros-code').textContent; navigator.share({ title: 'Protocole', text: `Rejoins ma partie de Protocole (code ${code}) :`, url: lienInvitation(code) }).catch(() => {}); };
+  }
   $('#annuler').onclick = async (e) => {
     e.preventDefault(); clearInterval(attente);
     $('#salon').classList.add('cache');

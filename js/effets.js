@@ -36,6 +36,8 @@ const Effets = (() => {
     tour: () => { bip({ f: 220, f2: 440, d: .4, type: 'triangle', v: .08 }); },
     victoire: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => bip({ f, d: .35, type: 'triangle', v: .1 }), i * 130)),
     erreur: () => bip({ f: 180, f2: 120, d: .18, type: 'square', v: .05 }),
+    // emote : petit « pop » (plus grave quand elle vient de l'adversaire)
+    emote: (adv) => { bip({ f: adv ? 620 : 880, f2: adv ? 930 : 1320, d: .13, type: 'sine', v: .07 }); bip({ f: 2600, d: .03, bruit: true, v: .05 }); },
   };
   function basculerSon() { muet = !muet; localStorage.setItem('jdc-muet', muet ? '1' : '0'); return muet; }
 

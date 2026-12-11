@@ -53,6 +53,11 @@
         mvp: r.mvp, degats: r.degats, degats_subis: r.subis, journal: tours,
       } }).catch(() => { /* pas de profil, ou script 12 pas lancé */ });
     };
+    // Emotes contre le bot : il répond parfois, poliment (rien ne part sur le réseau)
+    const REPONSES = { salut: 'salut', chance: 'chance', bien: 'merci', merci: 'salut', wow: 'hmm', oups: 'hmm', gg: 'gg' };
+    if (typeof Emotes !== 'undefined') Emotes.brancher({ nomAdv: 'Bot', envoyer: (id) => {
+      if (REPONSES[id] && Math.random() < .75) setTimeout(() => Emotes.recevoir(REPONSES[id]), 1100 + Math.random() * 1200);
+    } });
     Plateau.demarrer(g, {
       terrains: [monEffet, null],
       // le bot réfléchit un peu, puis pose ses cartes (on les voit face cachée)

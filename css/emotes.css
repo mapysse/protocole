@@ -1,0 +1,78 @@
+/* ===== Emotes (js/emotes.js) : bouton sur ma plaque, panneau de réactions, bulles ===== */
+/* Les éléments sont posés au-dessus du plateau en pixels d'écran réels (pas dans #scene, qui est mis à l'échelle) :
+   les cibles restent assez grandes au doigt sur téléphone. */
+
+#plaque-moi.cliquable { cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+#plaque-moi.cliquable:hover { border-color: rgba(240, 207, 142, .35) !important; }
+
+/* ---------- Bouton (bulle posée sur le coin de ma plaque) ---------- */
+#emote-btn { position: fixed; z-index: 1500; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: #2a1c06; border: 1px solid rgba(255, 230, 170, .7);
+  background: radial-gradient(circle at 50% 30%, #fff1d0, var(--or) 55%, var(--or-fonce));
+  box-shadow: 0 0 0 3px #0d0d14, 0 8px 18px rgba(0, 0, 0, .5), 0 0 16px rgba(240, 207, 142, .3);
+  transition: transform .2s cubic-bezier(.3, 1.4, .5, 1), filter .2s; -webkit-tap-highlight-color: transparent; }
+#emote-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#emote-btn svg path:last-child { stroke-width: 2.8; }
+#emote-btn:hover { transform: scale(1.08); }
+#emote-btn:active { transform: scale(.94); }
+body.emotes-attente #emote-btn { filter: grayscale(.7) brightness(.7); }
+/* masqué tant qu'une fenêtre (choix d'équipe, choix pendant le tour, fin, pause) est ouverte */
+body:has(.voile) #emote-btn, body:has(#menu-pause.on) #emote-btn, body:has(.voile) #emotes { visibility: hidden; }
+
+/* ---------- Panneau ---------- */
+#emotes { position: fixed; z-index: 1600; width: max-content; max-width: calc(100vw - 16px); padding: 10px; border-radius: 20px;
+  background: rgba(20, 19, 28, .96); border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06); backdrop-filter: blur(10px);
+  opacity: 0; pointer-events: none; transform: translateY(10px) scale(.96); transform-origin: var(--fl, 30px) 100%;
+  transition: opacity .18s, transform .25s cubic-bezier(.2, 1.3, .4, 1); }
+#emotes.on { opacity: 1; pointer-events: auto; transform: none; }
+#emotes::after { content: ''; position: absolute; top: 100%; left: calc(var(--fl, 30px) - 9px); border: 9px solid transparent; border-top-color: rgba(20, 19, 28, .96); }
+.emotes-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.emotes-grille button, .fin-emotes button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px 8px 11px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .045); color: var(--texte); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap;
+  transition: background .15s, border-color .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.emotes-grille button:hover, .fin-emotes button:hover:not(:disabled) { background: rgba(240, 207, 142, .12); border-color: rgba(240, 207, 142, .4); }
+.emotes-grille button:active, .fin-emotes button:active:not(:disabled) { transform: scale(.95); }
+.emotes-grille svg, .fin-emotes svg, .emote-bulle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--or); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.emotes-grille svg path[d*="h.01"], .emote-bulle svg path[d*="h.01"], .fin-emotes svg path[d*="h.01"] { stroke-width: 2.8; }
+body.emotes-attente .emotes-grille button { opacity: .4; pointer-events: none; }
+
+.emotes-voir { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; margin-top: 8px; padding: 8px 6px 2px 8px;
+  border: 0; border-top: 1px solid rgba(255, 255, 255, .07); background: none; color: var(--texte); font: inherit; text-align: left; cursor: pointer; }
+.emotes-voir span { display: flex; flex-direction: column; gap: 1px; }
+.emotes-voir b { font-size: 13px; } .emotes-voir small { font-size: 11px; color: var(--doux); }
+
+/* ---------- Bulles ---------- */
+.emote-bulle { position: fixed; z-index: 2500; display: flex; align-items: center; gap: 10px; padding: 11px 18px 11px 14px; border-radius: 18px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(40, 38, 54, .97), rgba(20, 19, 28, .97)); border: 1px solid rgba(240, 207, 142, .45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 0 24px rgba(240, 207, 142, .16), inset 0 1px 0 rgba(255, 255, 255, .08);
+  font-family: var(--titre); font-size: 22px; letter-spacing: .02em; color: #fff6e6; white-space: nowrap;
+  animation: emote-entre .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+.emote-bulle svg { width: 24px; height: 24px; }
+.emote-bulle::before { content: ''; position: absolute; left: calc(var(--fl, 30px) - 9px); border: 9px solid transparent; }
+.emote-bulle.adv { transform-origin: var(--fl, 30px) 0; }
+.emote-bulle.adv::before { bottom: 100%; border-bottom-color: rgba(240, 207, 142, .55); }
+.emote-bulle.moi { transform-origin: var(--fl, 30px) 100%; border-color: rgba(255, 255, 255, .16); background: linear-gradient(180deg, rgba(34, 33, 46, .95), rgba(18, 17, 25, .95)); }
+.emote-bulle.moi::before { top: 100%; border-top-color: rgba(255, 255, 255, .2); }
+.emote-bulle.sort { animation: emote-sort .35s ease-in forwards; }
+@keyframes emote-entre { from { opacity: 0; transform: scale(.5) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes emote-sort { to { opacity: 0; transform: scale(.85) translateY(-4px); } }
+body.calme .emote-bulle { animation-duration: .01s; }
+
+/* ---------- Écran de fin ---------- */
+.fin-emotes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.sans-mvp .fin-emotes { justify-content: center; }
+.fin-emotes button { min-height: 40px; padding: 6px 14px 6px 10px; font-size: 13px; }
+.fin-emotes button:disabled { opacity: .45; cursor: default; }
+
+/* ---------- Téléphone (paysage) : cibles au doigt, panneau compact ---------- */
+.petit-ecran #emote-btn { width: 44px; height: 44px; }
+.petit-ecran #emote-btn svg { width: 22px; height: 22px; }
+.petit-ecran #emotes { padding: 8px; border-radius: 18px; }
+.petit-ecran .emotes-grille button { min-height: 46px; padding: 6px 10px 6px 9px; font-size: 13px; gap: 6px; }
+.petit-ecran .emotes-grille svg { width: 18px; height: 18px; }
+.petit-ecran .emotes-voir { margin-top: 6px; padding-top: 6px; min-height: 40px; }
+.petit-ecran .emote-bulle { font-size: 18px; padding: 9px 15px 9px 12px; }
+.petit-ecran .emote-bulle svg { width: 20px; height: 20px; }
+@media (max-width: 700px) { .emotes-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-height: 430px) and (orientation: landscape) { .fin-emotes { margin-bottom: 10px; } .fin-emotes button { min-height: 44px; } }

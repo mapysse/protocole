@@ -137,6 +137,10 @@ const EnLigne = (() => {
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'programmations', filter: f }, reveiller)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'choix', filter: f }, reveiller)
+      // Emotes de l'adversaire (js/emotes.js) : rien n'est enregistré, seulement relayé en direct
+      .on('broadcast', { event: 'emote' }, ({ payload }) => {
+        if (payload && payload.joueur !== MOI && typeof Emotes !== 'undefined') Emotes.recevoir(payload.id);
+      })
       .on('broadcast', { event: 'pret' }, ({ payload }) => {
         if (payload.joueur === MOI) return;
         pretsAdv.add(payload.tour);
@@ -246,6 +250,10 @@ const EnLigne = (() => {
 
     G = await construire(part);
     ecouter();
+    if (typeof Emotes !== 'undefined') Emotes.brancher({
+      nomAdv: noms[1 - MOI],
+      envoyer: (id) => canal && canal.send({ type: 'broadcast', event: 'emote', payload: { id, joueur: MOI } }),
+    });
 
     // Bouton Abandonner dans la colonne
     const ab = document.createElement('button'); ab.textContent = 'Abandon'; ab.onclick = () => { if (!fini) demanderAbandon(); };

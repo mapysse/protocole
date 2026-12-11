@@ -34,6 +34,7 @@ const MenuPause = (() => {
       <div class="mp-groupe">
         ${bascule('mp-son', !Effets.estMuet(), 'Son', Effets.estMuet() ? 'Coupé' : 'Activé')}
         ${bascule('mp-calme', calme(), 'Réduire les animations', 'Moins de particules et de secousses, décor du tapis figé')}
+        ${typeof Emotes !== 'undefined' && Emotes.actif() ? bascule('mp-emotes', !Emotes.coupees(), 'Emotes de l\'adversaire', Emotes.coupees() ? 'Masquées' : 'Affichées (T ou ta plaque pour en envoyer)') : ''}
         <div class="mp-ligne fixe"><span><b>Vitesse des animations</b><small>Pour la résolution des tours</small></span>
           <span class="mp-segments">${VITESSES.map(([x, t]) => `<button data-vitesse="${x}" class="${Effets.vitesse === x ? 'on' : ''}">${t}</button>`).join('')}</span></div>
         ${bascule('mp-plein', !!document.fullscreenElement, 'Plein écran', 'Touche F')}
@@ -60,6 +61,7 @@ const MenuPause = (() => {
     on('mp-journal', () => { fermer(); const t = $('#tiroir'); if (t) t.classList.add('ouvert'); });
     on('mp-son', () => { Effets.basculerSon(); majBoutonsPlateau(); rendre(); Effets.son.pose(); });
     on('mp-calme', () => { localStorage.setItem('jdc-calme', calme() ? '0' : '1'); document.body.classList.toggle('calme', calme()); rendre(); });
+    on('mp-emotes', () => { Emotes.couper(); rendre(); Effets.son.pose(); });
     on('mp-plein', () => { basculerPleinEcran(); setTimeout(rendre, 300); });
     on('mp-quitter', () => {
       if (enLigne()) { const ab = [...document.querySelectorAll('.outils button')].find(b => b.textContent.trim() === 'Abandon'); fermer(); if (ab) ab.click(); }

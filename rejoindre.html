@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invitation · Protocole</title>
+  <!-- Lien d'invitation : rejoindre.html?code=ABCDE ouvre directement la partie privée (index.html?code=ABCDE).
+       Les balises ci-dessous font la carte d'aperçu dans Discord, WhatsApp, iMessage… Le site est statique :
+       elles sont les mêmes pour tous les codes (le code reste lisible dans le lien lui-même). -->
+  <meta name="description" content="Un ami t'attend pour un duel sur Protocole. Ouvre le lien pour rejoindre sa partie privée.">
+  <meta name="theme-color" content="#f0cf8e">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Protocole · jeu de cartes">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Rejoins ma partie de Protocole">
+  <meta property="og:description" content="Un ami t'attend pour un duel. Ouvre le lien : tu arrives directement dans sa partie privée, sans recopier de code.">
+  <meta property="og:image" content="https://mapysse.github.io/protocole/images/apercu/apercu-invitation.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Protocole : invitation à une partie privée">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rejoins ma partie de Protocole">
+  <meta name="twitter:description" content="Un ami t'attend pour un duel. Ouvre le lien : tu arrives directement dans sa partie privée.">
+  <meta name="twitter:image" content="https://mapysse.github.io/protocole/images/apercu/apercu-invitation.jpg">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/app/icone-192.png">
+  <link rel="apple-touch-icon" href="images/app/icone-apple-180.png">
+  <script>
+    // On part tout de suite vers l'accueil, qui rejoint la partie (après le pseudo si besoin)
+    (function () {
+      var c = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+      location.replace('index.html' + (c.length === 5 ? '?code=' + c : ''));
+    })();
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #07070b; color: #f5f3ef; font: 15px system-ui, sans-serif; }
+    body { display: grid; place-items: center; text-align: center; }
+    a { color: #f0cf8e; }
+  </style>
+</head>
+<body>
+  <p>Ouverture de la partie…<br><a href="index.html">Continuer vers Protocole</a></p>
+</body>
+</html>
