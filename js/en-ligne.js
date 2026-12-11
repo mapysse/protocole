@@ -37,8 +37,10 @@ const EnLigne = (() => {
     if (error) throw new Error(error.message);
     return data || { cartes: [], creatures: [] };
   }
-  async function lireChoix(t, n) {
-    const { data } = await sb.from('choix').select('valeur').eq('partie_id', pid).eq('tour', t).eq('n', n).maybeSingle();
+  // pi : le joueur (0 ou 1) à qui revient ce choix ; on ignore tout ce que l'autre aurait pu écrire à sa place
+  async function lireChoix(t, n, pi) {
+    const { data } = await sb.from('choix').select('valeur').eq('partie_id', pid).eq('tour', t).eq('n', n)
+      .eq('joueur', [part.joueur1, part.joueur2][pi]).maybeSingle();
     return data ? data.valeur : null;
   }
 
@@ -90,8 +92,8 @@ const EnLigne = (() => {
   }
 
   // ---------- Choix pendant le tour ----------
-  const choixDistant = (n) => attendre(() => lireChoix(tourEnCours, n));
-  const choixDejaFait = (n) => lireChoix(tourEnCours, n);
+  const choixDistant = (n, pi) => attendre(() => lireChoix(tourEnCours, n, pi));
+  const choixDejaFait = (n) => lireChoix(tourEnCours, n, MOI);
   const envoyerChoix = (n, v) => essayer(() => rpc('faire_choix', { p: pid, p_tour: tourEnCours, p_n: n, p_valeur: v }));
 
   // ---------- Abandon ----------

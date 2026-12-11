@@ -725,7 +725,7 @@ const Plateau = (() => {
   async function choix(pi, kind, options, msg, ctx, ouiNon) {
     const n = nChoix++;
     if (opts.choixDistant) {
-      if (pi !== MOI) { legende(`${G.players[pi].name} choisit…`); const v = await opts.choixDistant(n); legende(''); return ouiNon ? !!v.oui : revelerOption(options, v); }
+      if (pi !== MOI) { legende(`${G.players[pi].name} choisit…`); const v = await opts.choixDistant(n, pi); legende(''); return ouiNon ? !!v.oui : revelerOption(options, v); }
       const deja = opts.choixDejaFait ? await opts.choixDejaFait(n) : null;
       if (deja) return ouiNon ? !!deja.oui : revelerOption(options, deja);
     } else if (pi !== MOI || opts.autoMoi) {
