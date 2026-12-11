@@ -146,3 +146,8 @@ html, body { font-feature-settings: 'tnum' 1, 'kern' 1; letter-spacing: .005em; 
   box-shadow: 0 16px 40px rgba(0,0,0,.55), 0 0 36px rgba(255,91,91,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 #action .decompte.tic { animation: tic .9s cubic-bezier(.2,1.4,.4,1); }
 @keyframes tic { 0% { transform: translateX(-50%) scale(1.35); color: #ff9a8a; } 100% { transform: translateX(-50%) scale(1); } }
+
+/* ===== Dos des cartes : image images/dos.jpg ===== */
+.dos-carte, .rev-dos { background: #111118 url(../images/dos.jpg) center / cover no-repeat !important; }
+.dos-carte::before, .dos-carte::after, .dos-carte .sigle,
+.rev-dos::before, .rev-dos .rev-losange, .rev-dos .rev-sigle { display: none !important; }

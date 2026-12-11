@@ -1,4 +1,4 @@
-# Site du jeu (JDC)
+# Site du jeu (Protocole)
 
 Ouvrir `index.html` : accueil (pseudo, créer ou rejoindre une partie, entraînement contre le bot).
 Il faut internet (Supabase). L'entraînement contre le bot marche même sans.

@@ -79,7 +79,7 @@
       const R = RARETES[c.rang], f = ficheCarte(c.carte);
       return `<div class="rev-carte" data-i="${i}" data-rang="${c.rang}" style="--r:${R.c};--i:${i};--c:${COULEURS[f.type]}">
         <div class="rev-inner">
-          <div class="rev-dos"><i class="rev-losange"></i><span class="rev-sigle">JDC</span><i class="pack-holo"></i><i class="rev-aura"></i></div>
+          <div class="rev-dos"><i class="pack-holo"></i><i class="rev-aura"></i></div>
           <div class="rev-face"><img src="${imageDe(c.carte)}" alt="${f.nom}"><i class="reflet"></i></div>
         </div>
         <div class="rev-info"><span class="gemme" style="--r:${R.c}"><i></i>${R.nom}</span>${c.nouveau ? '<em class="rev-nouveau">Nouvelle !</em>' : `<em class="rev-double">×${c.n}</em>`}</div>

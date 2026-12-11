@@ -1,4 +1,4 @@
-// ===== Service worker : rend le site installable comme une app (Chrome : « Installer JDC ») =====
+// ===== Service worker : rend le site installable comme une app (Chrome : « Installer Protocole ») =====
 // Réseau d'abord, toujours : on voit la dernière version du site dès qu'elle est en ligne.
 // Sans réseau, on ressert la dernière copie des pages, styles, scripts et images déjà vus.
 // Supabase et les autres sites ne passent jamais par ici.

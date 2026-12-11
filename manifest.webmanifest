@@ -1,7 +1,7 @@
 {
-  "name": "JDC",
-  "short_name": "JDC",
-  "description": "Le jeu de cartes JDC : duels de créatures, decks et parties en ligne.",
+  "name": "Protocole",
+  "short_name": "Protocole",
+  "description": "Le jeu de cartes Protocole : duels de créatures, decks et parties en ligne.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

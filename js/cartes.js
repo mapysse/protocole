@@ -1,7 +1,7 @@
 // ===== Catalogue des cartes (source : playtest.html, images : cartes_V1.pdf) =====
 // Une seule source pour toutes les cartes du site. Classique (pas de module) pour marcher en file://.
 const TYPES = {
-  protocole: { nom: 'Protocole', arch: { titre: 'Coordination tactique', texte: 'Tes deux créatures jouent ensemble : elles visent la même cible, se protègent l\'une l\'autre et contrôlent la Vitesse adverse. Solide et précis, il récompense un plan bien préparé.' }, creatures: [
+  protocole: { nom: 'Technicke', arch: { titre: 'Coordination tactique', texte: 'Tes deux créatures jouent ensemble : elles visent la même cible, se protègent l\'une l\'autre et contrôlent la Vitesse adverse. Solide et précis, il récompense un plan bien préparé.' }, creatures: [
     { id: 'marqueur', nom: 'Marqueur', pv: 4, vit: 4, attr: 'Si la créature alliée vise la même cible et agit après cette créature, sa capacité fait perdre 1PV de plus.' },
     { id: 'echo', nom: 'Écho', pv: 6, vit: 1, attr: 'Si cette créature vise la même cible que la créature alliée, elle agit juste après elle.' },
     { id: 'sentinelle', nom: 'Sentinelle', pv: 7, vit: 1, attr: 'Quand cette créature utilise une capacité qui ne fait perdre aucun PV, elle gagne +3 de Vitesse.' },

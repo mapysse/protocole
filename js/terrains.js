@@ -28,7 +28,7 @@ const Terrains = (() => {
     <mask id="m${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#g${id})"/></mask>`;
 
   const DESSINS = {
-    // Protocole : quadrillage, scanner, repères de visée
+    // Technicke : quadrillage, scanner, repères de visée
     grille(c, id, R) {
       let l = '';
       for (let x = 25; x < W; x += 50) l += `M${x} 0V${H}`;

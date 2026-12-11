@@ -66,12 +66,12 @@
 .piece.indispo .tilt { box-shadow: none; }
 
 /* Dos de carte : sobre, filet doré et sigle */
-.dos-carte { width: 100%; height: 100%; position: relative; border-radius: 8px;
+.dos-carte { container-type: inline-size; width: 100%; height: 100%; position: relative; border-radius: 8px;
   background: radial-gradient(ellipse at 50% 40%, #2a2233, #141118 70%); }
 .dos-carte::before { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1px solid rgba(233,194,122,.45); }
 .dos-carte::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(45deg);
   border: 1px solid rgba(233,194,122,.35); border-radius: 6px; background: radial-gradient(circle, rgba(233,194,122,.12), transparent 70%); }
-.dos-carte .sigle { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; font-family: var(--titre); font-size: 22px; color: var(--or); letter-spacing: .04em; opacity: .9; }
+.dos-carte .sigle { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; font-family: var(--titre); font-size: 14cqi; color: var(--or); letter-spacing: .04em; opacity: .9; }
 
 /* Ma carte posée face cachée : je la vois, avec un sceau « caché » */
 .piece.rot180 .sceau, .piece.rot180 .pv { rotate: 180deg; }

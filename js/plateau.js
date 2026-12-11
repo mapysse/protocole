@@ -78,7 +78,7 @@ const Plateau = (() => {
   function creerPiece(key) {
     const d = document.createElement('div');
     d.className = 'piece';
-    d.innerHTML = `<div class="tilt"><div class="face"><img alt=""></div><div class="dos"><div class="dos-carte"><div class="sigle">JDC</div></div></div><div class="reflet"></div></div>`;
+    d.innerHTML = `<div class="tilt"><div class="face"><img alt=""></div><div class="dos"><div class="dos-carte"></div></div><div class="reflet"></div></div>`;
     d.dataset.key = key;
     d.addEventListener('mousemove', inclinaison);
     d.addEventListener('mouseleave', () => { zoomQuitte(); montrerCiblesTheoriques(null); d.style.removeProperty('--rx'); d.style.removeProperty('--ry'); if (d._leve) { d._leve = false; appliquer(d, d._spec, false); } });

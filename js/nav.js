@@ -42,7 +42,7 @@ const Nav = {
     const noms = Object.fromEntries(liens.map(([k, , t]) => [k, t])); noms.profil = 'Profil'; noms.regles = 'Règles';
     const barre = document.createElement('div');
     barre.id = 'barre-mobile';
-    barre.innerHTML = `<a href="index.html" class="bm-logo">JDC</a><span class="bm-page">${noms[page] || ''}</span>
+    barre.innerHTML = `<a href="index.html" class="bm-logo">Protocole</a><span class="bm-page">${noms[page] || ''}</span>
       <button type="button" class="bm-bouton" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>`;
     document.body.appendChild(barre);
     const voile = document.createElement('div'); voile.id = 'menu-voile'; document.body.appendChild(voile);

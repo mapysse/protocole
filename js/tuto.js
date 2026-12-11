@@ -64,7 +64,7 @@ const PartieGuidee = (() => {
           { txt: `Glisse <b>Coup de crosse</b> sur l'emplacement sous <b>Infanterie</b>, ta créature de gauche. Posée telle quelle, elle vise la créature <b>en face</b> (flèche ↑).`, ok: (p) => pose(p[pI], 'crosse'), cle: 'k' + crosse.uid, slot: pI, refus: 'Pose Coup de crosse sous Infanterie.' },
           { txt: `Glisse <b>Salve</b> sous <b>Medic</b> et vise <b>en biais</b>, l'autre créature adverse (flèches ↙ ↘) : lâche-la côté intérieur, ou touche la flèche ⟳ de la carte posée pour la tourner.`, ok: (p) => pose(p[pM], 'salve', 'biais'), cle: 'k' + salve.uid, slot: pM, refus: 'Pose Salve sous Medic, en biais (flèche ⟳ pour tourner la carte).' },
           pret(`Tes deux attaques visent Libellule : une capacité posée agit dès ce tour. ${Clique} <b>Prêt</b>.`),
-        ], astuce: `${Survole} une carte pour lire ses dégâts et sa Vitesse. <b>Mandibules</b>, dans ta main, est une capacité Essaim : tes créatures Protocole ne peuvent pas l'équiper. Une créature n'équipe que les capacités de sa famille, ou Neutres.` };
+        ], astuce: `${Survole} une carte pour lire ses dégâts et sa Vitesse. <b>Mandibules</b>, dans ta main, est une capacité Essaim : tes créatures Technicke ne peuvent pas l'équiper. Une créature n'équipe que les capacités de sa famille, ou Neutres.` };
       }
       if (t === 2) {
         const obus = capDe('obus'), rafale = capDe('rafale');
@@ -129,7 +129,7 @@ const PartieGuidee = (() => {
     adv: () => ['#plaque-adv', ...G.players[1].active.filter(Boolean).map(c => `.piece[data-key="c${c.uid}"]`)],
   };
   const VISITE = [
-    { titre: 'Bienvenue', txt: `<p>JDC est un duel de cartes : <b>2 créatures contre 2</b>. Voici le plateau en une minute, sans rien jouer.</p>` },
+    { titre: 'Bienvenue', txt: `<p>Protocole est un duel de cartes : <b>2 créatures contre 2</b>. Voici le plateau en une minute, sans rien jouer.</p>` },
     { titre: 'Le terrain', cible: 'tapisMoi', txt: `<p>En bas, <b>ta moitié</b> du tapis. En haut, celle de ton adversaire : la même, à l'envers.</p>` },
     { titre: 'Tes créatures', cible: 'mesCre', txt: `<p>Deux créatures se battent sur le terrain. Leurs <b>PV</b> sont sous la carte : à 0, elle est KO.</p>` },
     { titre: 'Une créature', cible: 'uneCre', txt: `<p>Chaque créature a des <b>PV</b>, une <b>Vitesse</b>, une famille et un <b>Attribut</b>, un pouvoir permanent. ${Survole} une carte pour la lire en grand.</p>` },
