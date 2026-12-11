@@ -56,12 +56,14 @@ const Nav = {
     const pastille = () => btn.classList.toggle('pack-pret', !!el.querySelector('a.pack-pret'));
     new MutationObserver(pastille).observe(el, { subtree: true, attributes: true, attributeFilter: ['class'] });
   },
-  // Pastille sur Défis tant que la partie guidée n'est pas faite
+  // Pastille sur Défis tant que la partie guidée n'est pas faite, ou qu'une récompense attend d'être réclamée
   async majDefis() {
     const a = document.querySelector('.dock a[data-k="defis"]'); if (!a || typeof tutoFait !== 'function') return;
     const fait = await tutoFait().catch(() => true);
-    a.classList.toggle('pack-pret', !fait);
-    a.title = fait ? '' : 'Partie guidée à faire';
+    let aReclamer = 0;
+    if (sb) { const { data } = await sb.from('defis').select('cle').is('reclame_le', null).then(r => r, () => ({})); aReclamer = (data || []).length; }
+    a.classList.toggle('pack-pret', !fait || aReclamer > 0);
+    a.title = !fait ? 'Partie guidée à faire' : aReclamer ? `${aReclamer} récompense${aReclamer > 1 ? 's' : ''} à réclamer` : '';
   },
   // Pastille sur Ouverture quand un pack attend
   async majPack() {

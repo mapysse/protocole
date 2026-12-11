@@ -37,9 +37,13 @@ const Decks = {
     return pb;
   },
   // Même contenu qu'un deck de départ (une copie non modifiée reste jouable)
-  estDeBase(d) {
+  estDeBase(d) { return !!Decks.idDeBase(d); },
+  // Id du deck de départ au contenu identique (« base-protocole »…), sinon null. Sert aux défis.
+  idDeBase(d) {
+    if (!d || !d.creatures || !d.capacites) return null;
     const cle = (x) => [...x.creatures].sort().join() + '|' + [...x.capacites].sort().join();
-    return Decks.base().some(b => cle(b) === cle(d));
+    const b = Decks.base().find(b => cle(b) === cle(d));
+    return b ? b.id : null;
   },
   jouable(d) { return Decks.problemes(d).length === 0; },
   typePrincipal(d) { return typePrincipal(d.creatures); },

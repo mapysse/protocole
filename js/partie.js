@@ -17,6 +17,8 @@
   }
 
   async function lancer(type, pris, pioche) {
+    // Défi « gagner avec chaque deck de départ » : ce deck en est-il un ?
+    const deckBase = typeof Decks !== 'undefined' && pioche ? Decks.idDeBase({ creatures: pris, capacites: pioche }) : null;
     const monEffet = typeof Terrains !== 'undefined' && sb ? await Terrains.monEffet().catch(() => null) : null;
     // le bot prend un deck de départ d'un autre Type, avec 4 créatures au hasard de ce Type
     const typesBot = Object.keys(TYPES).filter(t => t !== type && TYPES[t].creatures.length >= 4);
@@ -38,6 +40,14 @@
       ouiNonAdversaire: async (pi, msg, ctx) => botYesNo(g, pi, ctx),
       autoMoi: location.search.includes('autojeu'),
       rejouer: () => location.href = 'partie.html' + (param('mode') === 'draft' ? '?mode=draft' : ''),
+      apresFin: (boite) => {
+        if (g.winner !== 0 || !deckBase || !sb) return;
+        sb.rpc('defi_bot', { p_deck: deckBase }).then(({ data }) => {
+          if (data !== true) return;   // déjà réussi, pas de compte, ou script 11 pas lancé
+          const nom = Decks.base().find(b => b.id === deckBase)?.nom || 'ce deck';
+          boite.querySelector('p').insertAdjacentHTML('afterend', `<a class="defi-reussi" href="defis.html#defis-decks"><b>Défi réussi</b> : une victoire avec ${nom} contre le bot. Réclame tes <span class="gemme-ico"></span>5 gemmes dans Défis →</a>`);
+        });
+      },
     });
   }
 

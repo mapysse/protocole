@@ -23,16 +23,17 @@
   <nav id="nav" data-page="defis"></nav>
 
   <main class="contenu etroit">
-    <header class="titre-page"><div><h1>Défis</h1><p>Commence par la partie guidée. Les défis du jour et de la semaine arrivent bientôt.</p></div></header>
+    <header class="titre-page"><div><h1>Défis</h1><p>Apprends à jouer, puis gagne avec chaque deck pour remporter des gemmes.</p></div></header>
     <!-- Tutoriels : un seul défi, qui s'ouvre sur les 3 tutos -->
     <section class="defi-guide tutos" id="tutos">
-      <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v14H6.5a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2H19v-4"/><path d="M9 8h6M9 11.5h4"/></svg></div>
-      <div>
-        <h2>Tutoriels <span class="defi-etat" id="tutos-compte">0 / 3</span><span class="defi-gain"><span class="gemme-ico"></span>50 gemmes</span></h2>
-        <p>Les règles en 1 minute, puis deux parties guidées contre le bot pour apprendre à jouer.</p>
-        <button class="btn plein" id="tutos-ouvrir" aria-expanded="false" aria-controls="tutos-liste">Voir les tutoriels</button>
-      </div>
-      <ol class="tutos-liste" id="tutos-liste" hidden>
+      <button class="tutos-tete" id="tutos-ouvrir" aria-expanded="false" aria-controls="tutos-corps">
+        <span class="tutos-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v14H6.5a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2H19v-4"/><path d="M9 8h6M9 11.5h4"/></svg></span>
+        <span class="tutos-titre"><b>Tutoriels</b><span class="defi-etat" id="tutos-compte">0 / 3</span><span class="defi-gain"><span class="gemme-ico"></span>50 gemmes</span></span>
+        <svg class="tutos-chevron" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tutos-corps" id="tutos-corps" hidden>
+      <p class="tutos-intro">Les règles en 1 minute, puis deux parties guidées contre le bot pour apprendre à jouer.</p>
+      <ol class="tutos-liste" id="tutos-liste">
         <li class="tuto-ligne">
           <span class="tl-num">1</span>
           <div class="tl-txt"><b>Les règles en 1 minute <span class="defi-etat" id="tuto0-etat">À voir</span></b><small>Une visite du plateau, sans jouer : le terrain, les créatures, les capacités, les cartes de base et l'objectif.</small></div>
@@ -49,6 +50,19 @@
           <a class="btn" id="tuto2-lancer" href="partie.html?tuto=2">Jouer</a>
         </li>
       </ol>
+      </div>
+    </section>
+    <!-- Un deck, une victoire : gagner avec chacun des 5 decks de départ (script SQL 11) -->
+    <section class="defi-guide tutos defis-decks" id="defis-decks">
+      <button class="tutos-tete" aria-expanded="false" aria-controls="dd-corps">
+        <span class="tutos-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="8" height="12" rx="1.5" transform="rotate(-8 8 11)"/><rect x="11" y="6" width="8" height="12" rx="1.5" transform="rotate(8 15 12)"/><path d="M15 10.5v3M13.5 12h3"/></svg></span>
+        <span class="tutos-titre"><b>Un deck, une victoire</b><span class="defi-etat" id="dd-compte">0 / 10</span><span class="defi-gain"><span class="gemme-ico"></span>75 gemmes</span><span class="defi-etat a-reclamer" id="dd-reclamer" hidden></span></span>
+        <svg class="tutos-chevron" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="tutos-corps" id="dd-corps" hidden>
+        <p class="tutos-intro">Gagne une partie avec chacun des 5 decks de départ : contre le bot (5 gemmes) et contre un vrai joueur (10 gemmes). Ça se valide tout seul quand tu joues : reviens ici réclamer tes gemmes.</p>
+        <ul class="tutos-liste" id="dd-liste"></ul>
+      </div>
     </section>
     <div class="defis-bientot">Défis du jour et de la semaine, avec récompenses : bientôt.</div>
   </main>
@@ -58,16 +72,54 @@
   <script src="js/cartes.js"></script>
   <script src="js/regles.js"></script>
   <script src="js/collection.js"></script>
+  <script src="js/decks.js"></script>
   <script src="js/effets.js"></script>
   <script src="js/nav.js"></script>
   <script>
     // Tant que la partie guidée n'est pas faite : une fenêtre y invite
-    // Tutoriels : la liste s'ouvre et se ferme (ouverte d'office avec defis.html#tutos)
-    const liste = document.getElementById('tutos-liste'), bOuvrir = document.getElementById('tutos-ouvrir');
-    const ouvrirTutos = (on) => { liste.hidden = !on; bOuvrir.setAttribute('aria-expanded', on); bOuvrir.textContent = on ? 'Masquer les tutoriels' : 'Voir les tutoriels'; bOuvrir.classList.toggle('plein', !on && !toutFait); document.getElementById('tutos').classList.toggle('ouvert', on); };
+    // Les encarts (Tutoriels, Un deck une victoire) se déroulent au clic ; defis.html#tutos ou #defis-decks en ouvre un d'office
+    const ouvrir = (sec, on) => { sec.querySelector('.tutos-corps').hidden = !on; sec.querySelector('.tutos-tete').setAttribute('aria-expanded', on); sec.classList.toggle('ouvert', on); };
+    document.querySelectorAll('.defi-guide.tutos').forEach(sec => sec.querySelector('.tutos-tete').onclick = () => ouvrir(sec, sec.querySelector('.tutos-corps').hidden));
+    const ancre = location.hash && document.querySelector('.defi-guide.tutos' + location.hash); if (ancre) ouvrir(ancre, true);
     let toutFait = false;
-    bOuvrir.onclick = () => ouvrirTutos(liste.hidden);
-    if (location.hash === '#tutos') ouvrirTutos(true);
+
+    // ----- Un deck, une victoire -----
+    const DD_GAIN = { bot: 5, joueur: 10 };
+    async function rendreDefisDecks() {
+      const liste = document.getElementById('dd-liste'), etats = {};
+      let note = '';
+      if (!sb || !(await compte().catch(() => null))) note = 'Choisis un pseudo (onglet Jouer) pour suivre tes défis et gagner des gemmes.';
+      else {
+        const { data, error } = await sb.from('defis').select('cle, reclame_le');
+        if (error) note = /defis|schema cache|relation/.test(error.message) ? 'Lance d\'abord le script 11 dans Supabase.' : 'Impossible de charger tes défis.';
+        else (data || []).forEach(r => etats[r.cle] = r.reclame_le ? 'reclame' : 'pret');
+      }
+      const obj = (k, d) => {
+        const cle = k + ':' + d.id, e = etats[cle], lib = k === 'bot' ? 'Contre le bot' : 'Contre un joueur';
+        if (e === 'pret') return `<button class="dd-obj pret" data-cle="${cle}"><span>${lib}</span><b>Réclamer <span class="gemme-ico"></span>${DD_GAIN[k]}</b></button>`;
+        return `<div class="dd-obj ${e || ''}"><span>${lib}</span><b>${e === 'reclame' ? '✓ Obtenu' : `<span class="gemme-ico"></span>${DD_GAIN[k]}`}</b></div>`;
+      };
+      const bases = Decks.base();
+      liste.innerHTML = (note ? `<li class="dd-note">${note}</li>` : '') + bases.map(d => `<li class="tuto-ligne dd-ligne" style="--c:${COULEURS[d.creatures.length ? CRE[d.creatures[0]].type : 'neutre']}">
+          <span class="mini-cres">${d.creatures.map(id => `<i style="background-image:url(${imageDe(id)});--c:${COULEURS[CRE[id].type]}"></i>`).join('')}</span>
+          <div class="tl-txt"><b>${d.nom}</b><small>Gagne une partie avec ce deck.</small></div>
+          <div class="dd-objs">${obj('bot', d)}${obj('joueur', d)}</div></li>`).join('');
+      const faits = Object.keys(etats).length, prets = Object.values(etats).filter(e => e === 'pret').length;
+      document.getElementById('dd-compte').textContent = `${faits} / ${bases.length * 2}`;
+      document.getElementById('dd-compte').classList.toggle('fait', faits === bases.length * 2);
+      const r = document.getElementById('dd-reclamer'); r.hidden = !prets; r.textContent = `${prets} à réclamer`;
+      if (prets && !ancre) ouvrir(document.getElementById('defis-decks'), true);
+      liste.querySelectorAll('.dd-obj.pret').forEach(b => b.onclick = async () => {
+        b.disabled = true;
+        try {
+          const total = await rpc('reclamer_defi', { p_cle: b.dataset.cle });
+          Effets.son.victoire(); toast(`+${DD_GAIN[b.dataset.cle.split(':')[0]]} gemmes${total != null ? ` · tu en as ${total}` : ''}`);
+          await rendreDefisDecks(); Nav.majDefis && Nav.majDefis();
+        } catch (e) { b.disabled = false; toast(e.message, true); }
+      });
+    }
+    rendreDefisDecks();
+
     // État de chaque tuto ; le prochain à faire a le bouton doré
     const marquer = (id, fait, oui, non) => { const e = document.getElementById(id); e.textContent = fait ? oui : non; e.classList.toggle('fait', fait); };
     const fait0 = !!localStorage.getItem('jdc_tuto0_fini');
@@ -80,7 +132,7 @@
       marquer('tutos-compte', n === 3, 'Terminés', `${n} / 3`);
       const prochain = faits.indexOf(false);
       if (prochain >= 0) document.getElementById(['tuto0-lancer', 'tuto-lancer', 'tuto2-lancer'][prochain]).classList.add('plein');
-      else { toutFait = true; bOuvrir.classList.remove('plein'); }
+      else toutFait = true;
     });
     tutoFait().catch(() => false).then(fait => {
       if (fait) return;
