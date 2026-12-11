@@ -67,39 +67,164 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
 }
 
 /* ---------------------------------------------------------------------
-   2. Pages du menu
+   2. Pages du menu : mise en page pensée pour le téléphone (≤ 760 px)
+   Règles communes : marges de 16 px, rien ne dépasse en largeur, cibles
+   tactiles de 44 px minimum, rangées de filtres qui glissent sur une ligne.
    --------------------------------------------------------------------- */
 @media (max-width: 760px) {
+  /* Sur téléphone c'est la page elle-même qui défile (et pas un cadre à l'intérieur) : la barre d'adresse
+     de Safari se replie, toucher l'heure remonte en haut, et rien n'est coupé sur un petit écran */
+  html:not(:has(#scene)), html:not(:has(#scene)) body, html:not(:has(#scene)) body.app { height: auto; min-height: 100%; overflow-x: clip; overflow-y: visible; }
+  html.loupe-ouverte, html.loupe-ouverte body, html.revelation-ouverte, html.revelation-ouverte body { overflow: hidden !important; }
 
-  .contenu, .contenu.large { padding: 22px 14px 100px; }
-  .titre-page { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
-  .titre-page h1 { font-size: 36px; }
-  .titre-page p { font-size: 14px; }
+  .contenu, .contenu.large, .contenu.etroit { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); max-width: 100%; }
+  .titre-page { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 18px; }
+  .titre-page h1 { font-size: 34px; }
+  .titre-page p { font-size: 14px; line-height: 1.45; margin-top: 6px; }
+  .titre-page .btn { align-self: flex-start; }
+  .btn { min-height: 44px; }
 
-  /* Accueil */
-  .accueil { padding: 24px 14px 110px; justify-content: flex-start; }
-  .logo { font-size: 96px; }
-  .jouer-panneau { grid-template-columns: 1fr; gap: 8px; }
-  .option { min-height: 0; flex-wrap: nowrap; padding: 10px 12px; }
+  /* ----- Accueil (Jouer) ----- */
+  .accueil { min-height: 0; padding: 20px 16px 0; justify-content: flex-start; }
+  .logo { font-size: 84px; margin-bottom: 6px; }
+  .jouer { width: 100%; gap: 12px; }
+  .jouer-onglets { width: 100%; border-radius: 18px; padding: 5px; }
+  .onglet { padding: 11px 8px; gap: 8px; }
+  .onglet b { font-size: 15px; white-space: nowrap; }
+  .onglet svg { width: 18px; height: 18px; }
+  .onglet small { display: none; }
+  .jouer-panneau { display: flex; flex-direction: column; gap: 10px; }
+  .option { min-height: 0; flex-wrap: nowrap; padding: 12px 14px; gap: 12px; }
   .o-t { font-size: 17px; }
   .option.entrainement { flex-wrap: wrap; }
-  .rejoindre-code { flex-wrap: wrap; justify-content: center; }
-  .onglet small { display: none; }
+  .option.entrainement .o-choix { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option.entrainement .o-choix .btn { text-align: center; }
+  /* rejoindre avec un code : un vrai bloc, pas une pilule qui flotte */
+  .jouer-panneau .rejoindre-code { width: 100%; margin: 4px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px; border-radius: 20px; }
+  .rejoindre-code span { grid-column: 1 / -1; font-size: 13.5px; }
+  .rejoindre-code input { width: 100%; min-width: 0; font-size: 18px; padding: 10px 12px; }
+  .rejoindre-code .btn { padding: 10px 18px; }
+  .lien-classement { align-self: center; padding: 10px; }
+  /* l'éventail de cartes : en bas de la page, après le contenu, jamais par-dessus */
+  body.accueil-page { position: relative; min-height: 100dvh; display: flex; flex-direction: column; }
+  body.accueil-page .table3d { position: relative; order: 9; flex: none; left: 50%; bottom: auto; width: 1000px; height: 420px; margin: 16px 0 -230px;
+    transform: translateX(-50%) perspective(900px) rotateX(58deg); }
+  body.accueil-page .table3d img { top: 70px; width: 124px; margin-left: -62px; transform: translateX(calc(var(--i) * 132px)) rotate(calc(var(--i) * 4deg)) translateZ(0); }
+  body.accueil-page .accueil { order: 1; }
 
-  /* Classeur, collection */
-  .grille, .collection .grille { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+  /* ----- Barres de filtres (classeur, decks) : une ligne qui glisse ----- */
+  .barre-filtres { top: calc(54px + env(safe-area-inset-top)); gap: 8px; padding: 10px 16px; margin: 0 -16px 8px; flex-wrap: wrap;
+    background: linear-gradient(180deg, rgba(14,14,22,.96), rgba(14,14,22,.88)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .barre-filtres .puces { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; scroll-padding: 16px; }
+  .barre-filtres .puces::-webkit-scrollbar { display: none; }
+  .barre-filtres .puces button { flex: none; }
+  .barre-filtres input[type=search] { order: 2; flex: 1 1 140px; min-width: 0; font-size: 16px; padding: 9px 14px; }
+  .barre-filtres select { order: 2; flex: none; max-width: 120px; font-size: 14px; }
+  .barre-filtres .segment { order: 1; }
+  .puces button, .segment button { padding: 9px 13px; }
+
+  /* ----- Classeur : grille de 3 cartes ----- */
+  .grille, .collection .grille { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .v-nom { font-size: 12px; margin-top: 6px; }
   .v-loupe { opacity: 1; transform: none; }
+  .vignette:hover .tilt { transform: none; }
 
-  /* Ouverture */
-  .ouv-grille { grid-template-columns: 1fr; }
-  .ouv-scene { min-height: 440px; padding: 24px 14px; }
+  /* ----- Fiche d'une carte (loupe) : plein écran qui défile ----- */
+  .loupe { display: block; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .loupe-fond { position: fixed; }
+  .loupe-corps { flex-direction: column; align-items: stretch; gap: 18px; max-width: 520px; margin: 0 auto;
+    padding: calc(64px + env(safe-area-inset-top)) 18px calc(100px + env(safe-area-inset-bottom)); }
+  .loupe-carte { align-self: center; touch-action: pan-y; }
+  .loupe-carte .tilt { width: min(66vw, 280px, calc((100dvh - 260px) * .716)); min-width: 180px; border-radius: 14px; transform: none !important; }
+  .loupe-fiche { width: auto; text-align: left; }
+  .loupe-fiche h2 { font-size: 32px; margin: 10px 0 14px; overflow-wrap: anywhere; }
+  .loupe-stats { gap: 8px; margin-bottom: 14px; }
+  .loupe-stats div { padding: 10px 6px; border-radius: 12px; min-width: 0; }
+  .loupe-stats b { font-size: 26px; }
+  .loupe-stats small { font-size: 10px; letter-spacing: .06em; }
+  .loupe-texte { padding: 14px 16px; font-size: 15px; }
+  .loupe-note { font-size: 13.5px; margin: 12px 0; }
+  .loupe-col .btn { width: 100%; }
+  .loupe-aide { display: none; }
+  .loupe-aide-tactile { margin: 14px 0 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.35); }
+  .loupe-fermer { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; background: rgba(20,20,30,.85); }
+  /* navigation : une barre en bas, sous le pouce, qui ne cache rien */
+  .loupe-nav { position: fixed; top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); margin: 0; width: 52px; height: 52px; background: rgba(20,20,30,.9);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .loupe-nav.prec { left: max(18px, calc(50% - 110px)); } .loupe-nav.suiv { right: max(18px, calc(50% - 110px)); }
+  .loupe-compteur { position: fixed; z-index: 2; left: 50%; bottom: calc(30px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 13px; font-weight: 700; color: var(--doux); font-variant-numeric: tabular-nums; }
+  .loupe:not(.on) .loupe-nav, .loupe:not(.on) .loupe-compteur { display: none; }
+  .loupe:has(.loupe-compteur)::after { content: ''; position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(96px + env(safe-area-inset-bottom)); pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(6,6,10,.94) 55%); }
 
-  /* Profil */
+  /* ----- Ouverture ----- */
+  .ouv-grille { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ouv-scene { min-height: 0; gap: 18px; padding: 26px 16px 22px; border-radius: 24px; }
+  .pack { width: 180px; height: 260px; }
+  .pack-corps { top: 46px; }
+  .pack-haut { height: 48px; }
+  .pack-logo { font-size: 62px; }
+  .pack-ombre { width: 150px; margin-top: 14px; }
+  .pack.dechire .pack-haut { transform: translate(60px, -110px) rotate(38deg); }
+  .ouv-etat { min-height: 0; gap: 12px; width: 100%; }
+  .ouv-etat .btn.gros { width: 100%; max-width: 320px; }
+  .anneau-pack { width: 128px; height: 128px; }
+  .anneau-pack b { font-size: 17px; }
+  .anneau-pack small { font-size: 10px; }
+  .panneau-verre { padding: 16px 18px; border-radius: 20px; }
+
+  /* Révélation en pile : une carte à la fois, en grand, puis la grille des 5 */
+  .revelation { gap: 18px; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  .rev-rayons { width: 900px; height: 900px; margin: -450px 0 0 -450px; }
+  .revelation.pile .rev-cartes { --w: min(64vw, 270px, calc((100dvh - 250px) * .716)); width: var(--w); aspect-ratio: 745 / 1040; display: block; gap: 0; margin-bottom: 34px; }
+  .revelation.pile .rev-carte { position: absolute; inset: 0; width: auto; --d: 0;
+    z-index: calc(20 - var(--d)); translate: 0 calc(var(--d) * -12px); scale: calc(1 - var(--d) * .045); transition: translate .5s cubic-bezier(.2,1.2,.4,1), scale .5s, rotate .5s, opacity .4s; }
+  .revelation.pile .rev-carte:hover .rev-inner { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+  .revelation.pile .rev-carte.vue:hover .rev-inner { transform: rotateY(180deg); }
+  .revelation.pile .rev-carte.rangee { translate: -115vw 30px; rotate: -16deg; opacity: 0; pointer-events: none; }
+  .revelation.pile .rev-carte:not(.rangee) .rev-info { position: absolute; left: 0; right: 0; top: 100%; }
+  .revelation.pile .rev-carte .rev-dos .rev-sigle { font-size: 34px; }
+  /* étalées : 3 + 2, assez grandes pour se reconnaître ; toucher = la fiche */
+  .revelation.pile.etale .rev-cartes { width: 100%; max-width: 380px; aspect-ratio: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 10px; margin-bottom: 0; }
+  .revelation.pile.etale .rev-carte { position: relative; inset: auto; flex: 0 0 calc((100% - 20px) / 3); translate: none; scale: none; rotate: none; opacity: 1; pointer-events: auto; animation: revEntre .5s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i) * 70ms); }
+  .revelation.pile.etale .rev-carte .rev-info { position: static; margin-top: 8px; flex-direction: column; gap: 4px; }
+  .revelation.pile.etale .rev-sigle { font-size: 22px; }
+  .rev-info .gemme { font-size: 11px; }
+  .rev-nouveau, .rev-double { font-size: 10px; padding: 2px 7px; }
+  .rev-bas { width: 100%; }
+  .rev-aide { font-size: 14px; text-align: center; min-height: 20px; }
+  .rev-boutons { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; }
+  .rev-boutons .btn { text-align: center; }
+  .rev-boutons #tout-retourner { grid-column: 1 / -1; }
+  .revelation:not(.fini) .rev-boutons { grid-template-columns: 1fr; }
+
+  /* ----- Défis : cartes compactes, titres à taille de téléphone ----- */
+  .defi-guide { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 14px; align-items: start; text-align: left; padding: 18px 16px; border-radius: 22px; }
+  .defi-guide > div:not(.bientot-icone) { display: contents; }
+  .tutos-liste { grid-column: 1 / -1; margin-top: 12px; }
+  .tuto-ligne { flex-wrap: wrap; gap: 10px 12px; padding: 12px; }
+  .tl-num { width: 30px; height: 30px; font-size: 14px; align-self: flex-start; }
+  .tl-txt { flex: 1 1 calc(100% - 42px); }
+  .tl-txt b { font-size: 14.5px; }
+  .tuto-ligne .btn { flex: 1 1 100%; margin-left: 42px; }
+  .defi-guide .bientot-icone { width: 56px; height: 56px; grid-row: 1; animation: none; }
+  .defi-guide .bientot-icone svg { width: 28px; height: 28px; }
+  .defi-guide h2 { grid-column: 2; grid-row: 1; align-self: center; margin: 0; font-size: 20px; line-height: 1.15; }
+  .defi-etat, .defi-gain { margin: 6px 6px 0 0; font-size: 11px; }
+  .defi-guide h2 .defi-etat { margin-left: 0; }
+  .defi-guide h2 > span:first-of-type { margin-left: 0; }
+  .defi-guide p { grid-column: 1 / -1; margin: 10px 0 14px; font-size: 14px; }
+  .defi-guide .btn { grid-column: 1 / -1; width: 100%; text-align: center; }
+  #tutos { scroll-margin-top: calc(70px + env(safe-area-inset-top)); }
+  .defi-guide.zero { margin-bottom: 12px; } .defi-guide.second { margin-top: 12px; }
+  .defis-bientot { padding: 16px; font-size: 13.5px; margin-top: 12px; }
+
+  /* ----- Profil ----- */
   .blocs { grid-template-columns: 1fr; }
   .profil-tete { flex-wrap: wrap; justify-content: center; text-align: center; }
   .profil-tete .stats { width: 100%; justify-content: center; flex-wrap: wrap; }
 
-  /* Boutique, classement */
+  /* ----- Boutique, classement ----- */
   .solde { padding: 8px 16px 8px 14px; } .solde b { font-size: 24px; }
   .grille-effets { grid-template-columns: 1fr; }
   .mini-tapis { width: min(300px, 80vw); }
@@ -108,18 +233,40 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
 
 /* Decks et règles : une colonne sur téléphone, portrait comme paysage */
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
-  /* Decks : une seule colonne, la liste des decks en haut */
-  .atelier { grid-template-columns: 1fr; gap: 16px; }
+  /* Decks : la liste des decks glisse sur une ligne, puis le deck ouvert, puis les cartes */
+  .atelier { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .atelier > * { min-width: 0; }
   #liste-decks, #deck { position: static; max-height: none; overflow: visible; }
-  #liste-decks { flex-direction: row; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-  #liste-decks > * { flex: none; }
-  #liste-decks .nouveau { width: auto; margin: 0; }
+  #liste-decks { order: 1; flex-direction: row; align-items: stretch; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 16px; }
+  #liste-decks::-webkit-scrollbar { display: none; }
+  #liste-decks > * { flex: none; scroll-snap-align: start; }
+  #liste-decks .nouveau { width: auto; margin: 0; padding: 0 18px; white-space: nowrap; }
   #liste-decks h4 { display: none; }
-  .deck-ligne { width: 220px; }
-  #liste-decks > .vide-liste { flex: 1 1 160px; min-width: 150px; margin: 0; align-self: center; }
-  #deck { padding: 16px 14px; }
+  #liste-decks > .vide-liste { display: none; }
+  .deck-ligne { width: 210px; }
+  .deck-ligne:hover { transform: none; }
+  #deck { order: 2; padding: 16px 14px; scroll-margin-top: 70px; }
+  .collection { order: 3; scroll-margin-top: 70px; }
   .deck-tete { flex-wrap: wrap; }
-
+  .deck-tete input { flex: 1 1 100%; font-size: 16px; }
+  .deck-actions { flex: 1 1 100%; }
+  .deck-actions .btn:not(.icone) { flex: 1; }
+  .deck-actions .btn.icone { width: 44px; }
+  .cre-pose i { opacity: 1; transform: none; width: 26px; height: 26px; }
+  .cap-ligne { padding: 4px 6px 4px 12px; font-size: 14px; }
+  .cap-ligne .cx button { width: 34px; height: 34px; font-size: 17px; }
+  .deck-outils .btn { font-size: 13px; }
+  /* la barre du deck ouvert, en bas de l'écran */
+  body.deck-ouvert { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.deck-ouvert #deck-barre { display: flex; }
+  #deck-barre { position: fixed; z-index: 900; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 20px;
+    background: rgba(22,22,32,.92); border: 1px solid rgba(240,207,142,.28); box-shadow: 0 10px 30px rgba(0,0,0,.6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  #deck-barre .db-deck { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 2px 0; border: 0; background: none; color: var(--texte); font: inherit; text-align: left; cursor: pointer; }
+  #deck-barre .db-deck b { max-width: 100%; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #deck-barre .db-deck span { font-size: 12px; color: var(--doux); white-space: nowrap; }
+  #deck-barre em { font-style: normal; font-weight: 800; color: #ffb35c; } #deck-barre em.ok { color: var(--soin); }
+  #deck-barre i { font-style: normal; color: #ffb35c; } #deck-barre u { text-decoration: none; color: var(--soin); }
+  #deck-barre .btn { flex: none; padding: 0 16px; }
 
   /* Règles : sans le sommaire, en une colonne */
   .regles { grid-template-columns: minmax(0, 1fr); }
@@ -147,7 +294,7 @@ html:has(#scene), html:has(#scene) body { position: fixed; inset: 0; overflow: h
 /* ---------------------------------------------------------------------
    Menu déroulant (téléphone) : remplace la barre flottante du bas
    --------------------------------------------------------------------- */
-#barre-mobile, #menu-voile { display: none; }
+#barre-mobile, #menu-voile, #deck-barre { display: none; }
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   #barre-mobile { display: flex; align-items: center; gap: 12px; position: fixed; top: 0; left: 0; right: 0; z-index: 950;
     height: calc(54px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
@@ -194,3 +341,33 @@ body.integre #barre-mobile, body.integre #menu-voile { display: none !important;
 .petit-ecran #tuto-bulle h3 { margin: 3px 0 6px; font-size: 16px; }
 .petit-ecran #tuto-bulle li:not(.courante), .petit-ecran .tuto-astuce { display: none; }   /* seulement l'étape en cours */
 .petit-ecran .visite-nav { margin-top: 8px; }
+
+/* Téléphone en paysage (pages du menu) : la fiche d'une carte et la révélation du pack tiennent dans la hauteur */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.loupe-ouverte body, html.revelation-ouverte body { overflow: hidden; }
+  .loupe { overflow-y: auto; overscroll-behavior: contain; }
+  .loupe-corps { align-items: flex-start; gap: 28px; padding: 18px 76px; max-width: none; }
+  .loupe-carte { position: sticky; top: 18px; touch-action: pan-y; }
+  .loupe-carte .tilt { width: calc((100dvh - 36px) * .716); border-radius: 12px; }
+  .loupe-fiche { flex: 1; min-width: 0; width: auto; padding-right: 30px; }
+  .loupe-fiche h2 { font-size: 30px; margin: 8px 0 12px; }
+  .loupe-stats b { font-size: 24px; }
+  .loupe-stats div { padding: 8px; }
+  .loupe-texte { padding: 12px 14px; font-size: 14px; }
+  .loupe-aide { display: none; }
+  .loupe-aide-tactile { margin: 10px 0 18px; font-size: 12px; color: rgba(255,255,255,.35); }
+  .loupe-nav { position: fixed; width: 46px; height: 46px; margin-top: -23px; }
+  .loupe-nav.prec { left: 14px; } .loupe-nav.suiv { right: 14px; }
+  .loupe-fermer { position: fixed; top: 12px; right: 14px; width: 40px; height: 40px; }
+  .loupe-compteur { position: fixed; right: 18px; bottom: 12px; font-size: 12px; font-weight: 700; color: var(--doux); }
+
+  .revelation { gap: 12px; padding: 10px; }
+  .rev-cartes { gap: 12px; }
+  .rev-carte { width: min(calc((100vw - 100px) / 5), calc((100dvh - 120px) * .716)); }
+  .rev-info { margin-top: 6px; gap: 6px; flex-wrap: wrap; }
+  .rev-info .gemme { font-size: 10px; }
+  .rev-nouveau, .rev-double { font-size: 9px; padding: 2px 6px; }
+  .rev-sigle { font-size: 24px; }
+  .rev-bas { flex-direction: row; gap: 16px; }
+  .rev-aide { font-size: 13px; }
+}

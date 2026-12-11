@@ -57,7 +57,7 @@
           <div class="trio">
             <div><b>4 créatures</b><span>Chacune a des PV, une Vitesse, un Type et un Attribut, et 2 emplacements de capacité, gauche et droite.</span></div>
             <div><b>20 capacités</b><span>Ta pioche. Chaque capacité a des dégâts, un bonus de Vitesse, parfois un effet, et se pose à gauche ou à droite.</span></div>
-            <div><b>7 cartes de base</b><span>4 Ordres, 2 Gardes et 1 Changement. Elles reviennent toujours en main après usage.</span></div>
+            <div><b>7 cartes de base</b><span>4 Ordres, 2 Gardes et 1 Changement. Elles reviennent toujours en main après usage (une Garde, au tour suivant).</span></div>
           </div>
           <div class="cartes-base">
             <img data-carte="ordre_1G" alt="Ordre"><img data-carte="ordre_2D" alt="Ordre"><img data-carte="garde" alt="Garde"><img data-carte="changement" alt="Changement">
@@ -85,13 +85,15 @@
             <li><b>Le Changement</b> : la créature part à l'abri et une autre la remplace (1 seul par tour).</li>
           </ul>
           <p>Quand les deux joueurs sont prêts, tout se révèle et se résout dans cet ordre : <b>Changement</b>, puis <b>Gardes</b>, puis <b>capacités</b> par Initiative.</p>
+          <p>Un chrono d'une minute tourne autour du bouton Prêt. Il est indicatif : rien n'est joué à ta place.</p>
         </section>
 
         <section id="cible" class="bloc-regle">
           <span class="num">05</span>
           <h2>Choisir sa cible</h2>
           <p>Chaque attaque vise soit la créature adverse <b>en face</b>, soit l'autre créature adverse, <b>en biais</b>. Sur les cartes, la flèche ↑ vise en face et les flèches ↙ ↘ visent en biais.</p>
-          <p>Ton adversaire ne voit pas ta cible avant la révélation.</p>
+          <p>Tu choisis le sens en posant la carte, et il ne change plus : un Ordre rejoue la capacité dans le même sens. Ton adversaire ne voit pas ta cible avant la révélation.</p>
+          <p>Quelques capacités n'ont pas de cible (Écran, Sonar…) : elles agissent sans viser.</p>
         </section>
 
         <section id="initiative" class="bloc-regle">
@@ -106,7 +108,7 @@
           <span class="num">07</span>
           <h2>Garde, Changement et Zone safe</h2>
           <div class="duo">
-            <div><h3>Garde</h3><p>La créature est <b>immunisée</b> à toutes les capacités ce tour-ci, mais elle n'agit pas. Pas de Garde 2 tours de suite sur la même créature.</p></div>
+            <div><h3>Garde</h3><p>La créature est <b>immunisée</b> aux capacités ce tour-ci, mais elle n'agit pas. Pas de Garde 2 tours de suite sur la même créature. Une Garde posée revient en main au tour suivant. Seule Purge ignore la Garde.</p></div>
             <div><h3>Changement</h3><p>La créature part en <b>Zone safe</b> et une créature de ta main ou de la Zone safe la remplace. La remplaçante n'agit pas ce tour-ci. Les capacités de la créature qui sort reviennent en main.</p></div>
           </div>
           <p>La Zone safe a <b>2 places</b>. Une créature à l'abri ne peut ni être visée ni agir, et elle garde ses dégâts.</p>
@@ -126,7 +128,7 @@
           <span class="num">09</span>
           <h2>KO et victoire</h2>
           <p>Une créature est <b>KO</b> quand ses dégâts atteignent ses PV. Elle part au cimetière et une créature de ta main ou de la Zone safe prend sa place : tu as toujours 2 créatures sur le terrain tant qu'il t'en reste.</p>
-          <p>Tu <b>gagnes</b> quand ton adversaire n'a plus aucune créature. Si les deux camps tombent en même temps, c'est une égalité.</p>
+          <p>Tu <b>gagnes</b> quand ton adversaire n'a plus aucune créature. Si les deux camps tombent en même temps, c'est une égalité. Au bout de 60 tours, la partie s'arrête aussi sur une égalité.</p>
         </section>
 
         <section id="decks" class="bloc-regle">

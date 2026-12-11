@@ -29,7 +29,7 @@ const TYPES = {
     { id: 'frelon', nom: 'Frelon', pv: 4, vit: 2, attr: 'Si la créature alliée a été mise KO plus tôt dans le tour, les capacités de cette créature qui font perdre au moins 1PV en font perdre 2 de plus.' },
     { id: 'libellule', nom: 'Libellule', pv: 5, vit: 4, attr: 'Si cette créature et la créature alliée visent des cibles différentes, ses capacités gagnent +1 de Vitesse.' },
     { id: 'chrysalide', nom: 'Chrysalide', pv: 4, vit: 5, attr: 'Si cette créature a tous ses PV, une seule capacité ne peut pas la mettre KO : elle garde 1PV.' },
-    { id: 'vercable', nom: 'Ver-câble', pv: 6, vit: 3, attr: 'Quand cette créature entre sur le terrain depuis la main ou la Zone safe, son propriétaire reprend en main la carte du dessus de sa défausse.' },
+    { id: 'vercable', nom: 'Ver-câble', pv: 6, vit: 3, attr: 'Quand cette créature entre sur le terrain depuis la main ou la Zone safe, son propriétaire reprend en main la carte du dessus de son cimetière.' },
     { id: 'phalene', nom: 'Phalène', pv: 4, vit: 5, attr: 'Après la révélation, son propriétaire peut changer la cible de sa capacité.' },
   ], caps: [
     { id: 'morsure', nom: 'Morsure', cote: 'D', dmg: 3, init: 0, effet: 'Défaussée après utilisation.', discard: true },

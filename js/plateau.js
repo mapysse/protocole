@@ -169,7 +169,7 @@ const Plateau = (() => {
         const [x, y] = L.res[V(pi)][i] || L.res[V(pi)][1];
         out.push({ key: 'c' + c.uid, img: imageDe(c.def.id), cachee: adv, x, y, w: T.RES[0], h: T.RES[1], z: 5 + i, sol: true });
       });
-      // Défausse : les 3 dernières cartes
+      // Cimetière (défausse) : les 3 dernières cartes
       p.grave.slice(-3).forEach((k, i, a) => {
         const [x, y] = L.grave[V(pi)];
         out.push({ key: 'k' + k.uid, img: imageDe(k.cap.id), x: x + (i - a.length + 1) * 2, y: y + (i - a.length + 1) * 2, w: T.PILE[0], h: T.PILE[1], rot: adv ? 180 : 0, z: 30 + i, sol: true });
@@ -644,7 +644,7 @@ const Plateau = (() => {
         const [zx, zy] = L.safe[V(pi)][pos];
         box(zx, zy, T.SAFE, 'Zone safe', 'zone-safe ' + hc);
       });
-      box(...L.grave[V(pi)], T.PILE, 'Défausse', 'defausse ' + hc);
+      box(...L.grave[V(pi)], T.PILE, 'Cimetière', 'defausse ' + hc);
       [0, 1].forEach(i => box(...L.res[V(pi)][i], T.RES, '', 'reserve ' + hc));
       box(...L.pioche[V(pi)], T.PILE, 'Pioche', 'pioche ' + hc);
     }

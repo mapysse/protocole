@@ -27,9 +27,10 @@
       pack.classList.add('pret'); pack.classList.remove('dort');
       etat.innerHTML = `<p class="ouv-titre">Ton pack est prêt</p><button class="btn plein gros" id="ouvrir">Ouvrir le pack</button>`;
       $('#ouvrir').onclick = ouvrir;
+      pack.onclick = ouvrir;   // on peut aussi toucher le pack lui-même
       return;
     }
-    pack.classList.remove('pret'); pack.classList.add('dort');
+    pack.classList.remove('pret'); pack.classList.add('dort'); pack.onclick = null;
     const fin = Collection.prochainPack().getTime(), duree = PACK.heures * 3600e3;
     etat.innerHTML = `<div class="anneau-pack"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="fond-anneau"/><circle cx="60" cy="60" r="52" class="plein-anneau" id="arc"/></svg>
         <div><small>Prochain pack dans</small><b id="reste"></b></div></div>
@@ -46,7 +47,8 @@
   // ----- Ouvrir -----
   async function ouvrir() {
     if (enCours) return; enCours = true;
-    const b = $('#ouvrir'); b.disabled = true; b.textContent = 'Ouverture…';
+    const b = $('#ouvrir'); if (!b) { enCours = false; return; }
+    b.disabled = true; b.textContent = 'Ouverture…';
     pack.classList.add('tremble');
     const attente = new Promise(r => setTimeout(r, 1100));
     let cartes;
@@ -85,10 +87,30 @@
     }).join('');
     $('#tout-retourner').hidden = false; $('#vers-classeur').hidden = true; $('#fermer-rev').hidden = true;
     $('#rev-aide').textContent = 'Clique sur les cartes pour les retourner';
+    // Téléphone : les cartes arrivent en pile, une à la fois en grand ; à la fin elles s'étalent en grille
+    const pile = matchMedia('(max-width: 760px)').matches;
+    rev.classList.toggle('pile', pile); rev.classList.remove('etale');
     rev.classList.remove('cache', 'fini'); requestAnimationFrame(() => rev.classList.add('on'));
+    document.documentElement.classList.add('revelation-ouverte');
     Effets.son.retourne();
 
     const cartesEl = [...zone.querySelectorAll('.rev-carte')];
+    let etaleTimer = null;
+    const etaler = () => { clearTimeout(etaleTimer); rev.classList.add('etale'); cartesEl.forEach(e => e.classList.remove('rangee')); };
+    const majPile = () => {   // profondeur de chaque carte dans la pile (0 = devant)
+      const k = cartesEl.findIndex(e => !e.classList.contains('rangee'));
+      cartesEl.forEach((e, j) => e.style.setProperty('--d', j - k));
+      if (rev.classList.contains('fini') || k < 0) return;
+      $('#rev-aide').textContent = `${cartesEl[k].classList.contains('vue') ? (k === cartesEl.length - 1 ? 'Touche pour tout voir' : 'Touche pour la suivante') : 'Touche la carte pour la retourner'} · ${k + 1} / ${cartesEl.length}`;
+    };
+    const toucher = (el) => {
+      if (!pile || rev.classList.contains('etale')) return retourner(el);
+      const k = cartesEl.findIndex(e => !e.classList.contains('rangee'));
+      if (cartesEl[k] !== el) return;                         // seule la carte de devant répond
+      if (!el.classList.contains('vue')) { retourner(el); majPile(); return; }
+      if (k === cartesEl.length - 1) return etaler();         // la dernière : on étale tout
+      el.classList.add('rangee'); Effets.son.retourne(); majPile();
+    };
     const retourner = (el) => {
       if (el.classList.contains('vue')) { Loupe.ouvrir(ordre[+el.dataset.i].carte, ordre.map(c => c.carte)); return; }
       el.classList.add('vue');
@@ -106,18 +128,23 @@
         const nouvelles = ordre.filter(c => c.nouveau).length;
         $('#rev-aide').textContent = nouvelles ? `${nouvelles} nouvelle${nouvelles > 1 ? 's' : ''} carte${nouvelles > 1 ? 's' : ''} dans ton classeur !` : 'Que des doubles : garde-les pour les échanges et les brillants.';
         $('#tout-retourner').hidden = true; $('#vers-classeur').hidden = false; $('#fermer-rev').hidden = false;
+        if (pile && !rev.classList.contains('etale')) etaleTimer = setTimeout(etaler, 1600);
       }
     };
+    if (pile) { $('#rev-aide').textContent = ''; majPile(); }
     cartesEl.forEach(el => {
-      el.onclick = () => retourner(el);
-      el.onpointermove = (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -14 + 'deg'); el.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 14 + 'deg'); };
+      el.onclick = () => toucher(el);
+      el.onpointermove = (e) => { if (e.pointerType === 'touch') return; const r = el.getBoundingClientRect(); el.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -14 + 'deg'); el.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 14 + 'deg'); };
       el.onpointerleave = () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); };
     });
-    $('#tout-retourner').onclick = () => cartesEl.filter(e => !e.classList.contains('vue')).forEach((e, k) => setTimeout(() => retourner(e), k * 380));
+    $('#tout-retourner').onclick = () => {
+      if (pile) etaler();
+      cartesEl.filter(e => !e.classList.contains('vue')).forEach((e, k) => setTimeout(() => retourner(e), (pile ? 350 : 0) + k * 380));
+    };
   }
 
   $('#fermer-rev').onclick = () => {
-    const rev = $('#revelation'); rev.classList.remove('on');
+    const rev = $('#revelation'); rev.classList.remove('on'); document.documentElement.classList.remove('revelation-ouverte');
     setTimeout(() => { rev.classList.add('cache'); pack.classList.remove('dechire'); }, 350);
     majProgression(); rendreEtat(); Nav.majPack && Nav.majPack();
   };

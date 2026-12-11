@@ -34,9 +34,29 @@
 
   function ouvrir(d) { deck = d; sale = false; rendreListe(); rendreDeck(); rendreCollection(); Effets.son.retourne(); }
 
+  // ---------- Téléphone : barre du deck ouvert, collée en bas de l'écran ----------
+  // Montre où en est le deck pendant qu'on parcourt les cartes, et saute entre le deck et les cartes.
+  function majBarre() {
+    let b = $('#deck-barre');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'deck-barre'; document.body.appendChild(b);
+      b.onclick = (e) => {
+        const v = e.target.closest('[data-vers]'); if (!v) return;
+        const cible = $(v.dataset.vers), haut = cible.getBoundingClientRect().top + scrollY - 70;
+        scrollTo({ top: haut, behavior: 'smooth' });
+      };
+    }
+    document.body.classList.toggle('deck-ouvert', !!deck);
+    if (!deck) { b.innerHTML = ''; return; }
+    const nc = deck.creatures.length, nk = deck.capacites.length, ok = Decks.problemes(deck).length === 0;
+    b.innerHTML = `<button data-vers="#deck" class="db-deck"><b>${deck.nom.replace(/[<>&]/g, "")}</b><span><em class="${nc === DECK.creatures ? 'ok' : ''}">${nc}/${DECK.creatures}</em> créatures · <em class="${nk === DECK.capacites ? 'ok' : ''}">${nk}/${DECK.capacites}</em> capacités${sale ? ' · <i>non enregistré</i>' : ok ? ' · <u>jouable</u>' : ''}</span></button>
+      <button class="btn" data-vers=".collection">Cartes</button>`;
+  }
+
   // ---------- Le deck ouvert ----------
   function rendreDeck() {
     const el = $('#deck');
+    majBarre();
     if (!deck) { el.innerHTML = '<p class="vide">Choisis un deck à gauche.</p>'; return; }
     const permis = Decks.typesPermis(deck);
     const pb = Decks.problemes(deck);

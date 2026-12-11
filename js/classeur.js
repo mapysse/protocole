@@ -40,29 +40,45 @@ const Loupe = {
             <p class="loupe-note">${f.note}</p>
             ${extra ? extra(f.id) : ''}
             <p class="loupe-aide">${liste.length > 1 ? `${i + 1} / ${liste.length} · ← → pour naviguer · ` : ''}Échap pour fermer</p>
+            <p class="loupe-aide-tactile">${liste.length > 1 ? 'Glisse la carte pour passer à la suivante' : ''}</p>
           </div>
         </div>
         <button class="loupe-nav suiv" aria-label="Suivante" ${liste.length < 2 ? 'hidden' : ''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        ${liste.length > 1 ? `<span class="loupe-compteur">${i + 1} / ${liste.length}</span>` : ''}
         <button class="loupe-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
       v.querySelector('.loupe-fond').onclick = fermer; v.querySelector('.loupe-fermer').onclick = fermer;
       v.querySelector('.prec').onclick = () => aller(-1); v.querySelector('.suiv').onclick = () => aller(1);
       inclinable(v.querySelector('.loupe-carte'), 14);
+      if (liste.length > 1) glisser(v.querySelector('.loupe-carte'), aller);
       if (Loupe.surRendu) Loupe.surRendu(v, f.id);
     };
     const aller = (d) => { i = (i + d + liste.length) % liste.length; Effets.son.retourne(); rendre(d); };
     const touche = (e) => { if (e.key === 'Escape') fermer(); if (e.key === 'ArrowRight') aller(1); if (e.key === 'ArrowLeft') aller(-1); };
-    const fermer = () => { v.classList.remove('on'); document.removeEventListener('keydown', touche); setTimeout(() => { if (!v.classList.contains('on')) v.innerHTML = ''; }, 300); };
+    const fermer = () => { v.classList.remove('on'); document.documentElement.classList.remove('loupe-ouverte'); document.removeEventListener('keydown', touche); setTimeout(() => { if (!v.classList.contains('on')) v.innerHTML = ''; }, 300); };
     document.addEventListener('keydown', touche);
     rendre(); requestAnimationFrame(() => v.classList.add('on'));
+    document.documentElement.classList.add('loupe-ouverte');   // la page derrière ne défile plus (téléphone)
     Effets.son.retourne();
     return { rafraichir: () => rendre() };
   },
 };
 
-// Inclinaison 3D + reflet qui suit la souris
+// Glisser du doigt à gauche ou à droite sur la carte : carte suivante ou précédente
+function glisser(el, aller) {
+  let x0 = null, y0 = 0;
+  el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) aller(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+
+// Inclinaison 3D + reflet qui suit la souris (pas au doigt : sur téléphone la carte doit rester droite)
 function inclinable(el, fort = 10) {
   const t = el.querySelector('.tilt') || el;
   el.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
     const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     t.style.transform = `perspective(900px) rotateY(${(x - .5) * fort}deg) rotateX(${(.5 - y) * fort}deg) scale(1.02)`;
     t.style.setProperty('--gx', x * 100 + '%'); t.style.setProperty('--gy', y * 100 + '%');

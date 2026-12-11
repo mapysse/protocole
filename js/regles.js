@@ -94,7 +94,7 @@ function safeCount(p) { return p.creatures.filter(c => c.zone === 'safe').length
 function place(p, c, pos) { c.zone = 'active'; p.active[pos] = c; }
 // Entrée en cours de partie (remplacement après KO, Repli tactique, Switch)
 function arrive(p, c, L, g) {
-  if (c.def.id === 'vercable' && p.grave.length) { const k = p.grave[p.grave.length - 1]; TR(g, c, 'vercable', 'attribut', `reprend ${k.cap.nom}`); p.grave.pop(); p.hand.push(k); L(`    Ver-câble : ${p.name} reprend ${k.cap.nom} de la défausse.`); }
+  if (c.def.id === 'vercable' && p.grave.length) { const k = p.grave[p.grave.length - 1]; TR(g, c, 'vercable', 'attribut', `reprend ${k.cap.nom}`); p.grave.pop(); p.hand.push(k); L(`    Ver-câble : ${p.name} reprend ${k.cap.nom} de son cimetière.`); }
 }
 function isLast(p, c) { return alive(p).length === 1 && alive(p)[0] === c; }
 

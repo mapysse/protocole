@@ -24,29 +24,31 @@
 
   <main class="contenu etroit">
     <header class="titre-page"><div><h1>Défis</h1><p>Commence par la partie guidée. Les défis du jour et de la semaine arrivent bientôt.</p></div></header>
-    <section class="defi-guide second zero">
+    <!-- Tutoriels : un seul défi, qui s'ouvre sur les 3 tutos -->
+    <section class="defi-guide tutos" id="tutos">
       <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5A2 2 0 0 1 6.5 3.5H19v14H6.5a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2H19v-4"/><path d="M9 8h6M9 11.5h4"/></svg></div>
       <div>
-        <h2>Les règles en 1 minute <span class="defi-etat" id="tuto0-etat">À voir</span></h2>
-        <p>Une visite du plateau, sans jouer : le terrain, les créatures, les capacités, les cartes de base et l'objectif.</p>
-        <a class="btn" id="tuto0-lancer" href="partie.html?tuto=0">Voir les règles</a>
+        <h2>Tutoriels <span class="defi-etat" id="tutos-compte">0 / 3</span><span class="defi-gain"><span class="gemme-ico"></span>50 gemmes</span></h2>
+        <p>Les règles en 1 minute, puis deux parties guidées contre le bot pour apprendre à jouer.</p>
+        <button class="btn plein" id="tutos-ouvrir" aria-expanded="false" aria-controls="tutos-liste">Voir les tutoriels</button>
       </div>
-    </section>
-    <section class="defi-guide">
-      <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3 3 0 0 0 7.4 10.5M17 6h2.5v1.5a3 3 0 0 1-2.9 3"/><path d="M12 13.5V17M8.5 20.5h7l-.8-3.5H9.3z"/></svg></div>
-      <div>
-        <h2>Partie guidée 1 <span class="defi-etat" id="tuto-etat">À faire</span><span class="defi-gain"><span class="gemme-ico"></span>25 gemmes</span></h2>
-        <p>Les bases, en 2 tours contre le bot : poser une capacité, viser en face ou en biais, gauche et droite, la Vitesse.</p>
-        <a class="btn plein" id="tuto-lancer" href="partie.html?tuto">Lancer la partie guidée</a>
-      </div>
-    </section>
-    <section class="defi-guide second">
-      <div class="bientot-icone"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="8" height="12" rx="1.5" transform="rotate(-8 8 11)"/><rect x="11" y="6" width="8" height="12" rx="1.5" transform="rotate(8 15 12)"/><path d="M15 10.5v3M13.5 12h3"/></svg></div>
-      <div>
-        <h2>Partie guidée 2 <span class="defi-etat" id="tuto2-etat">À faire</span><span class="defi-gain"><span class="gemme-ico"></span>25 gemmes</span></h2>
-        <p>Les cartes de base, en 3 tours : l'Ordre pour rejouer une capacité, la Garde pour se protéger, le Changement pour mettre une créature à l'abri.</p>
-        <a class="btn" id="tuto2-lancer" href="partie.html?tuto=2">Lancer la partie guidée 2</a>
-      </div>
+      <ol class="tutos-liste" id="tutos-liste" hidden>
+        <li class="tuto-ligne">
+          <span class="tl-num">1</span>
+          <div class="tl-txt"><b>Les règles en 1 minute <span class="defi-etat" id="tuto0-etat">À voir</span></b><small>Une visite du plateau, sans jouer : le terrain, les créatures, les capacités, les cartes de base et l'objectif.</small></div>
+          <a class="btn" id="tuto0-lancer" href="partie.html?tuto=0">Voir</a>
+        </li>
+        <li class="tuto-ligne">
+          <span class="tl-num">2</span>
+          <div class="tl-txt"><b>Partie guidée 1 <span class="defi-etat" id="tuto-etat">À faire</span><span class="defi-gain"><span class="gemme-ico"></span>25</span></b><small>Les bases, en 2 tours : poser une capacité, viser en face ou en biais, gauche et droite, la Vitesse.</small></div>
+          <a class="btn" id="tuto-lancer" href="partie.html?tuto">Jouer</a>
+        </li>
+        <li class="tuto-ligne">
+          <span class="tl-num">3</span>
+          <div class="tl-txt"><b>Partie guidée 2 <span class="defi-etat" id="tuto2-etat">À faire</span><span class="defi-gain"><span class="gemme-ico"></span>25</span></b><small>Les cartes de base, en 3 tours : l'Ordre, la Garde et le Changement.</small></div>
+          <a class="btn" id="tuto2-lancer" href="partie.html?tuto=2">Jouer</a>
+        </li>
+      </ol>
     </section>
     <div class="defis-bientot">Défis du jour et de la semaine, avec récompenses : bientôt.</div>
   </main>
@@ -60,21 +62,28 @@
   <script src="js/nav.js"></script>
   <script>
     // Tant que la partie guidée n'est pas faite : une fenêtre y invite
-    // Les règles en 1 minute : vues ou pas (dans ce navigateur)
-    const fait0 = !!localStorage.getItem('jdc_tuto0_fini'), e0 = document.getElementById('tuto0-etat');
-    e0.textContent = fait0 ? 'Vues' : 'À voir'; e0.classList.toggle('fait', fait0);
-    if (!fait0) document.getElementById('tuto0-lancer').classList.add('plein');
-    // Partie guidée 2 : faite ou pas
-    tuto2Fait().catch(() => false).then(fait2 => {
-      const e2 = document.getElementById('tuto2-etat');
-      e2.textContent = fait2 ? 'Terminée' : 'À faire'; e2.classList.toggle('fait', fait2);
-      if (fait2) document.getElementById('tuto2-lancer').textContent = 'Rejouer la partie guidée 2';
-      else tutoFait().catch(() => false).then(fait => { if (fait) document.getElementById('tuto2-lancer').classList.add('plein'); });
+    // Tutoriels : la liste s'ouvre et se ferme (ouverte d'office avec defis.html#tutos)
+    const liste = document.getElementById('tutos-liste'), bOuvrir = document.getElementById('tutos-ouvrir');
+    const ouvrirTutos = (on) => { liste.hidden = !on; bOuvrir.setAttribute('aria-expanded', on); bOuvrir.textContent = on ? 'Masquer les tutoriels' : 'Voir les tutoriels'; bOuvrir.classList.toggle('plein', !on && !toutFait); document.getElementById('tutos').classList.toggle('ouvert', on); };
+    let toutFait = false;
+    bOuvrir.onclick = () => ouvrirTutos(liste.hidden);
+    if (location.hash === '#tutos') ouvrirTutos(true);
+    // État de chaque tuto ; le prochain à faire a le bouton doré
+    const marquer = (id, fait, oui, non) => { const e = document.getElementById(id); e.textContent = fait ? oui : non; e.classList.toggle('fait', fait); };
+    const fait0 = !!localStorage.getItem('jdc_tuto0_fini');
+    marquer('tuto0-etat', fait0, 'Vues', 'À voir');
+    Promise.all([tutoFait().catch(() => false), tuto2Fait().catch(() => false)]).then(([fait1, fait2]) => {
+      marquer('tuto-etat', fait1, 'Terminée', 'À faire'); marquer('tuto2-etat', fait2, 'Terminée', 'À faire');
+      if (fait1) document.getElementById('tuto-lancer').textContent = 'Rejouer';
+      if (fait2) document.getElementById('tuto2-lancer').textContent = 'Rejouer';
+      const faits = [fait0, fait1, fait2], n = faits.filter(Boolean).length;
+      marquer('tutos-compte', n === 3, 'Terminés', `${n} / 3`);
+      const prochain = faits.indexOf(false);
+      if (prochain >= 0) document.getElementById(['tuto0-lancer', 'tuto-lancer', 'tuto2-lancer'][prochain]).classList.add('plein');
+      else { toutFait = true; bOuvrir.classList.remove('plein'); }
     });
     tutoFait().catch(() => false).then(fait => {
-      const etat = document.getElementById('tuto-etat');
-      etat.textContent = fait ? 'Terminée' : 'À faire'; etat.classList.toggle('fait', fait);
-      if (fait) { document.getElementById('tuto-lancer').textContent = 'Rejouer la partie guidée'; document.getElementById('tuto-lancer').classList.remove('plein'); return; }
+      if (fait) return;
       const v = document.createElement('div'); v.className = 'voile';
       v.innerHTML = `<div class="boite tuto-boite"><small>Défis</small><h2>Première partie guidée</h2>
         <div class="tuto-texte"><p>Avant de te lancer : les règles en 1 minute, puis 2 tours guidés contre le bot.</p><p class="tuto-gain"><span class="gemme-ico"></span>+25 gemmes à la fin</p></div>
