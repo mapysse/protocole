@@ -81,8 +81,8 @@ const Plateau = (() => {
     d.innerHTML = `<div class="tilt"><div class="face"><img alt=""></div><div class="dos"><div class="dos-carte"></div></div><div class="reflet"></div></div>`;
     d.dataset.key = key;
     d.addEventListener('mousemove', inclinaison);
-    d.addEventListener('mouseleave', () => { zoomQuitte(); montrerCiblesTheoriques(null); d.style.removeProperty('--rx'); d.style.removeProperty('--ry'); if (d._leve) { d._leve = false; appliquer(d, d._spec, false); } });
-    d.addEventListener('mouseenter', () => { if (G && phase !== 'resolution') montrerCiblesTheoriques(d.dataset.key); if (d._spec?.img && !d._spec.cachee) { montrerZoom(d._spec.img, d._spec.envers, d.dataset.key); Effets.son.survol(); } if (d._spec?.leve) { d._leve = true; appliquer(d, d._spec, true); } });
+    d.addEventListener('mouseleave', () => { if (ordreSurvol === d._spec?.ref) { ordreSurvol = null; marquerOrdres(); } zoomQuitte(); montrerCiblesTheoriques(null); d.style.removeProperty('--rx'); d.style.removeProperty('--ry'); if (d._leve) { d._leve = false; appliquer(d, d._spec, false); } });
+    d.addEventListener('mouseenter', () => { if (d._spec?.ref?.startsWith('ob:')) { ordreSurvol = d._spec.ref; marquerOrdres(); } if (G && phase !== 'resolution') montrerCiblesTheoriques(d.dataset.key); if (d._spec?.img && !d._spec.cachee) { montrerZoom(d._spec.img, d._spec.envers, d.dataset.key); Effets.son.survol(); } if (d._spec?.leve) { d._leve = true; appliquer(d, d._spec, true); } });
     d.addEventListener('pointerdown', (e) => debutGlisse(e, d));
     $('#cartes').appendChild(d);
     pieces.set(key, d);
@@ -247,6 +247,7 @@ const Plateau = (() => {
       setTimeout(() => d.remove(), 600);
     });
     dessinerFleches();
+    marquerOrdres();
     majColonne();
     majZoomChoisie();
     if (opts.surMaj) opts.surMaj(plan, phase, G);
@@ -317,6 +318,41 @@ const Plateau = (() => {
       etiq.insertAdjacentHTML('beforeend', `<div class="ciblage" style="--c:${col};left:${lx}px;top:${ly}px">
         ${deg ? `<div class="degats">−${deg}<small>dégât${deg > 1 ? 's' : ''}</small></div>` : ''}
         <div class="corps"><div class="tete"><span class="nom">${echap(cap.nom)}</span><span class="vers">${echap(moi.def.nom)} ${sansCible ? '· sans cible' : '→ ' + (cible ? echap(cible.def.nom) : 'vide')}</span></div>${lignes.join('')}</div></div>`);
+    });
+  }
+
+  // ---------- Ordre : la capacité déjà posée qu'il va réactiver ----------
+  // Survolé, glissé ou choisi : la capacité visée brille et une étiquette dit ce qu'elle refera.
+  // Posé : la capacité garde un liseré doré pendant la programmation. Emplacement vide : il passe en rouge.
+  let ordreSurvol = null;
+  function marquerOrdres() {
+    document.querySelectorAll('.piece.ordonnee, .piece.ordonnee-vif').forEach(d => d.classList.remove('ordonnee', 'ordonnee-vif'));
+    document.querySelectorAll('.emplacement.ordre-vide').forEach(e => { e.classList.remove('ordre-vide'); e.querySelector('span').textContent = ''; });
+    let etq = $('#ordre-guide');
+    if (etq) etq.classList.remove('on', 'vide');
+    if (!G || phase !== 'programmation') return;
+    const pm = G.players[MOI], estOrdre = (r) => r && r.startsWith('ob:') && oblig(r.slice(3))?.type === 'order';
+    const vif = [gl && gl.bouge ? gl.s.ref : null, ordreSurvol, choisie].find(estOrdre) || null;
+    const refs = new Set(plan.filter(pl => pl && estOrdre(pl.ref)).map(pl => pl.ref));
+    if (vif) refs.add(vif);
+    refs.forEach(ref => {
+      const o = oblig(ref.slice(3)), c = pm.active[o.pos], k = c && c.slots[o.side], fort = ref === vif;
+      const d = k && pieces.get('k' + k.uid);
+      if (d) d.classList.add(fort ? 'ordonnee-vif' : 'ordonnee');
+      if (!fort) return;
+      if (!etq) { etq = document.createElement('div'); etq.id = 'ordre-guide'; $('#scene').appendChild(etq); }
+      const [x, y, kk] = ecran(L.cre[0][o.pos][0] + (o.side === 'G' ? -1 : 1) * L.capDX, L.capY[0]);
+      etq.style.left = x + 'px'; etq.style.top = (y + T.CAP[1] / 2 * kk + 10) + 'px';
+      if (d) {
+        const sens = NO_TARGET.includes(k.cap.id) ? 'sans cible' : (k.sens || 'face') === 'face' ? 'en face' : 'en biais';
+        etq.innerHTML = `<b>↻ ${echap(k.cap.nom)}</b><small>${sens}</small>`;
+      } else {
+        const e = document.querySelector(`.emplacement[data-capa="${o.pos}${o.side}"]`);
+        if (e) { e.classList.add('ordre-vide'); e.querySelector('span').textContent = 'Vide'; }
+        etq.innerHTML = `<b>Rien à réactiver</b><small>${c ? `aucune capacité ${o.side === 'G' ? 'à gauche' : 'à droite'} sous ${echap(c.def.nom)}` : `pas de créature ${o.pos + 1}`}</small>`;
+        etq.classList.add('vide');
+      }
+      etq.classList.add('on');
     });
   }
 
@@ -596,7 +632,7 @@ const Plateau = (() => {
     if (!gl) return;
     const [x, y] = sceneXY(e);
     if (!gl.bouge && Math.hypot(x - gl.x0, y - gl.y0) < (e.pointerType === 'touch' ? 30 : 6)) return;   // au doigt : un toucher bouge toujours un peu
-    if (!gl.bouge) { gl.bouge = true; $('#scene').classList.add('en-glisse'); gl.d.classList.add('glisse'); gl.d._leve = false; surligner(gl.s.ref); }
+    if (!gl.bouge) { gl.bouge = true; $('#scene').classList.add('en-glisse'); gl.d.classList.add('glisse'); gl.d._leve = false; surligner(gl.s.ref); marquerOrdres(); }
     gl.d.style.transform = tf(x, y - (e.pointerType === 'touch' ? 110 : 0), gl.s.w, gl.s.h, (x - gl.x0) * .02, 1.1, false);   // au doigt : la carte reste visible au-dessus du doigt
     const pos = slotSous(x, y);
     surligner(gl.s.ref, pos);
@@ -608,7 +644,7 @@ const Plateau = (() => {
     if (!gl) return;
     const { d, s, bouge, sens } = gl; gl = null;
     d.classList.remove('glisse'); $('#scene').classList.remove('en-glisse');
-    surligner(null); guide(null);
+    surligner(null); guide(null); marquerOrdres();
     if (!bouge) { // simple clic : sélection
       if (s.ref && plan.some(pl => pl && pl.ref === s.ref)) return;
       choisie = choisie === s.ref ? null : s.ref;
@@ -811,8 +847,8 @@ const Plateau = (() => {
     if (opts.autoMoi) setTimeout(pret, 2500);
   }
 
-  // ---------- Chrono d'une minute autour du bouton Prêt (indicatif : rien n'est joué à ta place) ----------
-  const CHRONO_MS = 60000;
+  // ---------- Chrono de 1 min 40 autour du bouton Prêt (indicatif : rien n'est joué à ta place) ----------
+  const CHRONO_MS = 100000;
   let chrono = null;
   function lancerChrono() {
     arreterChrono();

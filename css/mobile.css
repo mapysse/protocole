@@ -380,3 +380,4 @@ body.integre #barre-mobile, body.integre #menu-voile { display: none !important;
   .rev-bas { flex-direction: row; gap: 16px; }
   .rev-aide { font-size: 13px; }
 }
+.petit-ecran #ordre-guide { transform: translate(-50%, 0) scale(1.5); transform-origin: 50% 0; }

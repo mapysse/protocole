@@ -112,7 +112,7 @@ html, body { font-feature-settings: 'tnum' 1, 'kern' 1; letter-spacing: .005em; 
 .sous-titre { letter-spacing: .12em; text-transform: uppercase; font-size: 13px !important; }
 #legende span { letter-spacing: .01em; }
 
-/* ---------- Bouton Prêt : éclat au survol, chrono d'une minute sur le contour ---------- */
+/* ---------- Bouton Prêt : éclat au survol, chrono de 1 min 40 sur le contour ---------- */
 #pret .eclat { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
 #pret .eclat::before { content: ''; position: absolute; top: -25%; bottom: -25%; left: -70%; width: 45%; transform: skewX(-18deg);
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); opacity: 0; }
@@ -127,7 +127,7 @@ html, body { font-feature-settings: 'tnum' 1, 'kern' 1; letter-spacing: .005em; 
 #anneau-chrono circle { fill: none; stroke-width: 5; }
 #anneau-chrono .piste { stroke: rgba(255,255,255,.08); }
 #anneau-chrono .reste { stroke: var(--or); stroke-linecap: round; stroke-dasharray: 540.4; stroke-dashoffset: 0; filter: drop-shadow(0 0 6px rgba(240,207,142,.6)); }
-#action.chrono #anneau-chrono .reste { animation: chrono-tour 60s linear forwards, chrono-couleur 60s linear forwards; }
+#action.chrono #anneau-chrono .reste { animation: chrono-tour 100s linear forwards, chrono-couleur 100s linear forwards; }
 @keyframes chrono-tour { to { stroke-dashoffset: 540.4; } }
 @keyframes chrono-couleur { 0%, 50% { stroke: var(--or); } 75% { stroke: #ffa45c; } 100% { stroke: #ff5b5b; } }
 #action.chrono-fin #anneau-chrono .piste { stroke: rgba(255,91,91,.5); animation: chrono-fin 1s ease-in-out infinite; }
