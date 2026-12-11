@@ -242,7 +242,7 @@ const EnLigne = (() => {
     if (part.statut === 'attente' || part.statut === 'equipes') { location.href = 'equipe.html?p=' + pid; return; }
     MOI = part.joueur1 === uid ? 0 : 1;
     const { data: profils } = await sb.from('profils').select('id, pseudo').in('id', [part.joueur1, part.joueur2]);
-    noms = [part.joueur1, part.joueur2].map(j => (profils.find(p => p.id === j) || {}).pseudo || 'Adversaire');
+    noms = [part.joueur1, part.joueur2].map(j => pseudoSur((profils.find(p => p.id === j) || {}).pseudo) || 'Adversaire');
 
     // Effets de terrain équipés (boutique) : le mien de mon côté, celui de l'adversaire en face
     const effets = typeof Terrains !== 'undefined' ? await Terrains.effetsDe([part.joueur1, part.joueur2]).catch(() => ({})) : {};

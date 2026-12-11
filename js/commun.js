@@ -11,15 +11,20 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 const param = (nom) => new URLSearchParams(location.search).get(nom);
 const pause = (ms) => new Promise(r => setTimeout(r, ms));
 
+// Pseudo affichable sans risque : on retire les caractères qui permettraient d'injecter du code dans la page
+const pseudoSur = (p) => String(p == null ? '' : p).replace(/[<>&"'`]/g, '').slice(0, 20);
+
 // Connexion invitée + profil. Renvoie { id, pseudo } ou null si pas encore de pseudo.
 async function moi() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
   let r = await sb.from('profils').select('id, pseudo, avatar').eq('id', session.user.id).maybeSingle();
   if (r.error) r = await sb.from('profils').select('id, pseudo').eq('id', session.user.id).maybeSingle();   // script 4 pas encore lancé
+  if (r.data) r.data.pseudo = pseudoSur(r.data.pseudo);
   return r.data;
 }
 async function seConnecter(pseudo) {
+  pseudo = pseudoSur(pseudo);
   let { data: { session } } = await sb.auth.getSession();
   if (!session) {
     const { data, error } = await sb.auth.signInAnonymously();

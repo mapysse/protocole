@@ -168,7 +168,7 @@
     if (!liste.length) return;
     const autres = liste.map(p => p.joueur1 === profil.id ? p.joueur2 : p.joueur1);
     const { data: profils } = await sb.from('profils').select('id, pseudo').in('id', autres);
-    const nom = (id) => ((profils || []).find(x => x.id === id) || {}).pseudo || '?';
+    const nom = (id) => pseudoSur(((profils || []).find(x => x.id === id) || {}).pseudo) || '?';
     $('#liste').innerHTML = liste.map(p => {
       const adv = p.joueur1 === profil.id ? p.joueur2 : p.joueur1;
       const etat = (MODES[p.mode] ? MODES[p.mode] + ' · ' : '') + (p.statut === 'en_cours' ? `Tour ${p.tour}` : 'Choix des équipes');
