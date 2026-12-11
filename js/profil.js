@@ -85,8 +85,8 @@
     else if (!cpt) blocs = blocConnexion('Se connecter') + `<section class="carte-verre"><h3>Pas encore de compte ?</h3><p>Commence en invité avec un pseudo : tu pourras créer ton compte ensuite sans rien perdre.</p>${champPseudo()}</section>`;
     else if (cpt.anonyme) blocs = blocPseudo() + blocCreer() + blocConnexion();
     else blocs = blocPseudo() + blocCompte();
-    $('#profil').innerHTML = entete() + `<div class="blocs">${blocs}</div><div class="avatars cache" id="avatars"></div>`;
-    brancher(); stats();
+    $('#profil').innerHTML = entete() + `<div class="avatars cache" id="avatars"></div>${cpt && profil ? blocHistorique() : ''}<div class="blocs">${blocs}</div>`;
+    brancher(); stats(); historique();
   }
 
   async function stats() {
@@ -99,6 +99,70 @@
     const def = s.jouees - s.victoires - s.egalites, taux = s.jouees ? Math.round(100 * s.victoires / s.jouees) : 0;
     el.innerHTML = `<div class="anneau" style="--p:${taux}"><b>${taux}<small>%</small></b><span>victoires</span></div>
       <div class="chiffres"><div><b>${s.jouees}</b><small>parties</small></div><div><b class="v">${s.victoires}</b><small>gagnées</small></div><div><b class="d">${def}</b><small>perdues</small></div><div><b>${s.egalites}</b><small>égalités</small></div><div><b>${nbDecks}</b><small>decks</small></div>${e && e.elo != null ? `<div><b class="elo">${e.elo}</b><small>Elo</small></div>` : ''}${gm && gm.gemmes != null ? `<div><b class="gemmes">${gm.gemmes}</b><small>gemmes</small></div>` : ''}</div>`;
+  }
+
+  // ----- Historique des parties (script 12 : mes_parties, replay_partie) -----
+  const blocHistorique = () => `<section class="carte-verre historique" id="historique">
+    <header><h3>Historique</h3><div class="segment" id="hist-filtre"><button data-f="tout" class="on">Tout</button><button data-f="ligne">En ligne</button><button data-f="bot">Bot</button></div></header>
+    <ul class="hist-liste" id="hist-liste"><li class="hist-vide"><span class="tourne"></span>Chargement…</li></ul>
+    <div id="hist-bas"></div></section>`;
+  let parties = [], filtre = 'tout', finListe = false;
+  const E = (s) => Bilan.esc(s);
+  function ligneHist(b) {
+    const [lettre] = Bilan.RESULTATS[b.resultat] || ['?'];
+    const avatarAdv = b.adv_avatar && PAGES[b.adv_avatar] ? `<i style="background-image:url(${imageDe(b.adv_avatar)})"></i>` : '';
+    const mode = b.source === 'bot' ? (b.mode === 'draft' ? 'Bot · Draft' : 'Bot') : (Bilan.MODES[b.mode] || b.mode);
+    const types = [b.type, b.adv_type].filter(Boolean).map(t => TYPES[t] ? TYPES[t].nom : t);
+    const pastille = b.type && COULEURS[b.type] ? `<span class="hist-pt" style="--c:${COULEURS[b.type]}"></span>` : '';
+    const elo = b.elo != null ? `<span class="elo ${b.elo >= 0 ? 'plus' : 'moins'}">${b.elo >= 0 ? '+' : ''}${b.elo}</span>` : '';
+    const mvp = b.mvp && PAGES[b.mvp] ? `<span class="mvp" title="MVP : ${E(Bilan.nomCarte(b.mvp))}" style="background-image:url(${imageDe(b.mvp)});--c:${COULEURS[Bilan.typeDe(b.mvp)]}"></span>` : '';
+    return `<li><button class="hist-ligne" data-id="${b.id}" ${b.replay ? '' : 'data-sans-replay'}>
+      <span class="hist-res ${b.resultat}">${avatarAdv}<span>${lettre}</span></span>
+      <span class="hist-txt"><span class="hist-nom"><b>${E(b.adv_nom || 'Adversaire')}</b>${elo}</span>
+        <small>${pastille}${E(mode)} · ${b.tours} tour${b.tours > 1 ? 's' : ''}${b.abandon ? ' · abandon' : ''}${b.resultat === 'annulee' ? ' · annulée' : ''}</small>
+        <small class="quand">${Bilan.quand(b.fini_le)}</small></span>
+      <span class="hist-fin">${mvp}<span class="chevron">›</span></span></button></li>`;
+  }
+  function afficherHist() {
+    const ul = $('#hist-liste'); if (!ul) return;
+    const vues = parties.filter(b => filtre === 'tout' || b.source === filtre);
+    ul.innerHTML = vues.length ? vues.map(ligneHist).join('')
+      : `<li class="hist-vide">${parties.length ? 'Aucune partie de ce genre pour l\'instant.' : 'Pas encore de partie terminée. <a href="index.html">Lance-toi →</a>'}</li>`;
+    $('#hist-bas').innerHTML = (!finListe && parties.length ? '<button class="btn hist-plus" id="hist-plus">Parties plus anciennes</button>' : '')
+      + (estAdmin ? '<a class="lien-stats" href="stats.html">Stats par carte (équilibrage) →</a>' : '');
+    ul.querySelectorAll('.hist-ligne').forEach(b => b.onclick = () => ouvrir(+b.dataset.id, b));
+    const plus = $('#hist-plus'); if (plus) plus.onclick = () => occupe(plus, () => chargerHist(true));
+  }
+  let estAdmin = false;
+  async function chargerHist(suite) {
+    const avant = suite && parties.length ? parties[parties.length - 1].fini_le : null;
+    const r = await rpc('mes_parties', { p_limite: 30, p_avant: avant });
+    parties = suite ? parties.concat(r || []) : (r || []);
+    finListe = !r || r.length < 30;
+    afficherHist();
+  }
+  async function historique() {
+    if (!$('#historique')) return;
+    document.querySelectorAll('#hist-filtre button').forEach(b => b.onclick = () => {
+      filtre = b.dataset.f; document.querySelectorAll('#hist-filtre button').forEach(x => x.classList.toggle('on', x === b)); afficherHist();
+    });
+    try { await chargerHist(false); }
+    catch (e) {
+      $('#hist-liste').innerHTML = `<li class="hist-vide">${/function|schema cache/.test(e.message) ? 'L\'historique arrive dès que le script 12 est lancé dans Supabase.' : E(e.message)}</li>`;
+      return;
+    }
+    estAdmin = await rpc('est_admin').catch(() => false);
+    afficherHist();
+  }
+  async function ouvrir(id, bouton) {
+    bouton.disabled = true;
+    try {
+      const d = await rpc('replay_partie', { p_bilan: id });
+      if (!d) throw new Error('Partie introuvable.');
+      if (d.bilan && d.bilan.source === 'bot') d.noms = [profil.pseudo, 'Bot'];
+      Bilan.ouvrirReplay(d, { fermer: () => bouton.focus() });
+    } catch (e) { toast(e.message, true); }
+    finally { bouton.disabled = false; }
   }
 
   function brancher() {

@@ -82,7 +82,7 @@ const EnLigne = (() => {
     if (g.over) { fini = true; return; }
     // On attend que le tour suivant soit ouvert, puis on repart de l'état enregistré
     part = await attendre(async () => { const p = await lirePartie(); return p && (p.tour > t || p.statut !== 'en_cours') ? p : null; });
-    if (part.statut !== 'en_cours') { finParAbandon(); return new Promise(() => {}); }
+    if (part.statut !== 'en_cours') { if (part.statut === 'abandon') finParAbandon(); else finParServeur(); return new Promise(() => {}); }
     if (part.etat.snap && JSON.stringify(part.etat.snap) !== JSON.stringify(snap)) console.warn('Les deux écrans ne sont pas d\'accord : on garde l\'état enregistré.');
     const neuf = await construire(part);
     Object.keys(G).forEach(k => delete G[k]);
@@ -95,6 +95,13 @@ const EnLigne = (() => {
   const envoyerChoix = (n, v) => essayer(() => rpc('faire_choix', { p: pid, p_tour: tourEnCours, p_n: n, p_valeur: v }));
 
   // ---------- Abandon ----------
+  // La partie s'est arrêtée côté serveur pendant qu'on jouait (écrans en désaccord en Classé)
+  function finParServeur() {
+    if (fini) return; fini = true;
+    G.over = true; G.winner = part.gagnant ? (part.gagnant === part.joueur1 ? 0 : 1) : -1;
+    if (part.contestee) Plateau.finDePartie(null, 'PARTIE ANNULÉE');   // l'explication s'affiche sous les chiffres
+    else Plateau.finDePartie();
+  }
   function finParAbandon() {
     if (fini) return; fini = true;
     const gagne = part.gagnant === uid;
@@ -126,6 +133,7 @@ const EnLigne = (() => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'parties', filter: `id=eq.${pid}` }, (e) => {
         reveiller();
         if (e.new && e.new.statut === 'abandon' && !fini) { part = { ...part, ...e.new }; finParAbandon(); }
+        else if (e.new && e.new.statut === 'finie' && !fini) { part = { ...part, ...e.new }; finParServeur(); }
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'programmations', filter: f }, reveiller)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'choix', filter: f }, reveiller)
@@ -140,7 +148,83 @@ const EnLigne = (() => {
       if (fini) return;
       const p = await lirePartie().catch(() => null);
       if (p && p.statut === 'abandon') { part = p; finParAbandon(); }
+      else if (p && p.statut === 'finie') { part = p; finParServeur(); }
     }, 6000);
+  }
+
+  // ---------- Fin de partie : résultat validé par le serveur, Elo, revanche ----------
+  // Le serveur ne déclare le gagnant que quand les deux écrans ont envoyé le même résultat (script 12).
+  const cote = () => MOI ? 'j2' : 'j1';
+  async function resultatServeur(boite) {
+    const debut = Date.now();
+    let p = part;
+    if (p.statut === 'en_cours') Bilan.ligne(boite, '<span class="tourne"></span>Vérification du résultat avec l\'écran de ton adversaire…', 'attente');
+    for (let n = 0; p.statut === 'en_cours'; n++) {
+      await pause(1500);
+      // l'autre écran ne répond plus : au bout de 3 minutes, le serveur accepte le résultat seul
+      if (Date.now() - debut > 185000 && n % 10 === 0) await rpc('valider_fin', { p: pid }).catch(() => null);
+      p = (await lirePartie().catch(() => null)) || p;
+      if (Date.now() - debut > 30000 && n === 20) Bilan.ligne(boite, '<span class="tourne"></span>Ton adversaire ne répond plus. Résultat validé automatiquement d\'ici 3 minutes.', 'attente');
+    }
+    part = p;
+    if (p.contestee) {
+      const h = boite.querySelector('h2'); h.textContent = 'PARTIE ANNULÉE';
+      boite.classList.remove('victoire', 'defaite', 'egalite'); boite.classList.add('annulee');
+      Bilan.ligne(boite, 'Les deux écrans n\'ont pas calculé le même résultat. Partie annulée : aucun point, aucun défi.', 'erreur');
+    } else {
+      let html = p.statut === 'abandon' ? '' : '<span class="ok">✓</span> Résultat validé par le serveur';
+      if (p.mode === 'classe') {
+        let d = p.etat && p.etat.elo ? p.etat.elo[cote()] : null;
+        for (let i = 0; d == null && i < 6; i++) { await pause(800); p = (await lirePartie().catch(() => null)) || p; d = p.etat && p.etat.elo ? p.etat.elo[cote()] : null; }
+        if (d != null) {
+          const { data } = await sb.from('profils').select('elo').eq('id', uid).maybeSingle();
+          const gm = p.etat.gemmes ? p.etat.gemmes[cote()] : 0;   // +5 gemmes pour une victoire (script 08)
+          html += `${html ? '<br>' : ''}<b class="${d >= 0 ? 'plus' : 'moins'}">${d >= 0 ? '+' : ''}${d} Elo</b>${data ? ` · ${data.elo} au total` : ''}${gm ? ` · <b class="gemmes-gain">+${gm} gemmes</b>` : ''}`;
+        }
+      }
+      Bilan.ligne(boite, html, 'valide');
+    }
+    surveillerRevanche(boite);
+  }
+
+  // Revanche : le premier qui clique propose, l'autre voit « Accepter la revanche »
+  let maRevanche = null;
+  async function revanche(boite, bouton) {
+    if (maRevanche) {   // annuler ma proposition
+      await rpc('abandonner', { p: maRevanche }).catch(() => {});
+      maRevanche = null; bouton.textContent = 'Revanche'; bouton.classList.remove('attend'); return;
+    }
+    bouton.disabled = true;
+    try {
+      const id = await rpc('revanche', { p: pid });
+      const { data } = await sb.from('parties').select('statut, joueur1').eq('id', id).maybeSingle();
+      if (data && data.statut === 'equipes') { Effets.son.victoire(); location.href = 'equipe.html?p=' + id; return; }
+      maRevanche = id; bouton.classList.add('attend');
+      bouton.innerHTML = `<span class="tourne"></span>En attente de ${noms[1 - MOI]}… <small>annuler</small>`;
+      for (;;) {
+        await pause(1500);
+        if (maRevanche !== id) return;
+        const r = (await sb.from('parties').select('statut').eq('id', id).maybeSingle()).data;
+        if (r && r.statut === 'equipes') { Effets.son.victoire(); location.href = 'equipe.html?p=' + id; return; }
+        if (!r || r.statut === 'abandon') { maRevanche = null; bouton.textContent = 'Revanche'; bouton.classList.remove('attend'); return; }
+      }
+    } catch (e) { toast(/function|schema cache/.test(e.message) ? 'Lance d\'abord le script 12 dans Supabase.' : e.message, true); }
+    finally { bouton.disabled = false; }
+  }
+  async function surveillerRevanche(boite) {
+    const bouton = boite.querySelector('#revanche'); if (!bouton) return;
+    for (let n = 0; n < 400 && document.body.contains(bouton); n++) {
+      const p = await lirePartie().catch(() => null);
+      if (p && p.revanche && !maRevanche) {
+        const { data: r } = await sb.from('parties').select('joueur1, statut').eq('id', p.revanche).maybeSingle();
+        const proposee = r && r.joueur1 !== uid && r.statut === 'attente';
+        bouton.classList.toggle('propose', !!proposee);
+        bouton.textContent = proposee ? 'Accepter la revanche' : 'Revanche';
+        Bilan.ligne(boite, (boite.querySelector('.fin-verif').innerHTML.replace(/<span class="revanche-note">.*<\/span>/, '')) +
+          (proposee ? `<span class="revanche-note"><br><b>${noms[1 - MOI]}</b> te propose une revanche.</span>` : ''), boite.querySelector('.fin-verif').className.replace('fin-verif', '').trim());
+      }
+      await pause(2000);
+    }
   }
 
   // ---------- Lancement ----------
@@ -175,8 +259,8 @@ const EnLigne = (() => {
     } else {
       fini = true;
       reprise = () => {
-        if (part.statut === 'abandon') { fini = false; finParAbandon(); }
-        else { G.over = true; G.winner = part.gagnant ? (part.gagnant === part.joueur1 ? 0 : 1) : -1; Plateau.finDePartie(); }
+        fini = false;
+        if (part.statut === 'abandon') finParAbandon(); else finParServeur();
       };
     }
 
@@ -186,26 +270,12 @@ const EnLigne = (() => {
       preparerAdversaire: () => { if (pretsAdv.has(part.tour)) Plateau.adversairePret(); },
       reprise,
       autoMoi: param('autojeu') !== null,   // tests automatiques
-      rejouer: () => location.href = 'index.html',
-      texteRejouer: 'Retour à l\'accueil',
-      // Classé : points Elo gagnés ou perdus (calculés par Supabase à la fin de la partie)
-      apresFin: async (boite) => {
-        if (part.mode !== 'classe') return;
-        const ligne = document.createElement('p'); ligne.className = 'elo-fin'; ligne.textContent = 'Calcul de ton Elo…';
-        boite.querySelector('.choix').before(ligne);
-        for (let i = 0; i < 20; i++) {
-          const p = await lirePartie().catch(() => null);
-          const d = p && p.etat && p.etat.elo ? p.etat.elo[MOI ? 'j2' : 'j1'] : null;
-          if (d != null) {
-            const { data } = await sb.from('profils').select('elo').eq('id', uid).maybeSingle();
-            const gm = p.etat.gemmes ? p.etat.gemmes[MOI ? 'j2' : 'j1'] : 0;   // +5 gemmes pour une victoire (script 08)
-            ligne.innerHTML = `<b class="${d >= 0 ? 'plus' : 'moins'}">${d >= 0 ? '+' : ''}${d} Elo</b>${data ? ` · ${data.elo} au total` : ''}${gm ? ` · <b class="gemmes-gain">+${gm} gemmes</b>` : ''}`;
-            return;
-          }
-          await pause(1000);
-        }
-        ligne.textContent = '';
-      },
+      // Rejouer : même file d'attente (partie publique) ou l'accueil (partie privée)
+      rejouer: () => location.href = part.publique ? 'index.html?chercher=' + part.mode : 'index.html',
+      texteRejouer: part.publique ? 'Rejouer' : 'Nouvelle partie',
+      accueil: 'index.html',
+      revanche: (boite, bouton) => revanche(boite, bouton),
+      apresFin: (boite) => resultatServeur(boite),
     });
   }
 

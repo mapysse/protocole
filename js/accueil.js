@@ -37,6 +37,8 @@
     montrer('#etape-menu');
     // Code dans le lien (index.html?code=ABCDE) : on rejoint directement
     if (param('code')) { $('#code').value = param('code'); rejoindre(); }
+    // « Rejouer » depuis la fin d'une partie publique : on relance la recherche dans le même mode
+    else if (param('chercher')) { const b = document.querySelector(`[data-public="${param('chercher')}"]`); history.replaceState(null, '', location.pathname); if (b) b.click(); }
     listerParties();
   }
 

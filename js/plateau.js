@@ -937,13 +937,13 @@ const Plateau = (() => {
 
   function finDePartie() {
     arreterChrono();
-    const gagne = G.winner === MOI, nul = G.winner === -1;
+    const gagne = G.winner === MOI && !opts.titreFin;
     if (gagne) Effets.son.victoire();
-    const v = document.createElement('div'); v.className = 'voile';
-    v.innerHTML = `<div class="boite fin ${gagne ? 'victoire' : 'defaite'}"><h2>${nul ? 'ÉGALITÉ' : gagne ? 'VICTOIRE' : 'DÉFAITE'}</h2>
-      <p>${opts.messageFin || ''}${G.turn} tours joués.</p><div class="choix"><button class="btn plein" id="rejouer">${opts.texteRejouer || 'Rejouer'}</button></div></div>`;
+    // écran de fin : résultat, carte MVP, chiffres, Revanche / Rejouer (js/bilan.js)
+    const v = Bilan.ecranFin(G, MOI, opts);
     document.body.appendChild(v);
     v.querySelector('#rejouer').onclick = () => opts.rejouer ? opts.rejouer() : location.reload();
+    const rv = v.querySelector('#revanche'); if (rv) rv.onclick = () => opts.revanche(v.querySelector('.boite'), rv);
     if (opts.apresFin) opts.apresFin(v.querySelector('.boite'));
     if (gagne) { const t = setInterval(() => Effets.eclats(200 + Math.random() * 1000, 100 + Math.random() * 500, Object.values(COULEURS)[Math.floor(Math.random() * 5)], 30, 1.5), 300); setTimeout(() => clearInterval(t), 4000); }
   }
@@ -975,5 +975,5 @@ const Plateau = (() => {
     if (opts.reprise) opts.reprise(G, { pret: () => { phase = 'programmation'; return pret(); } }); else nouveauTour();
   }
 
-  return { demarrer, echelle, adversairePret, maj: () => maj(), finDePartie: (msg) => { phase = 'fin'; if (msg) opts.messageFin = msg; const z = $('#zoom'); if (z && z.closest('.voile')) { z.classList.remove('on', 'dans-voile'); $('#scene').appendChild(z); } document.querySelectorAll('.voile').forEach(v => v.remove()); finDePartie(); }, journal: ecrireJournal, nouveauTour: () => nouveauTour(), lignesTour: () => (G.log || []) };
+  return { demarrer, echelle, adversairePret, maj: () => maj(), finDePartie: (msg, titre) => { phase = 'fin'; if (msg) opts.messageFin = msg; if (titre) opts.titreFin = titre; const z = $('#zoom'); if (z && z.closest('.voile')) { z.classList.remove('on', 'dans-voile'); $('#scene').appendChild(z); } document.querySelectorAll('.voile').forEach(v => v.remove()); finDePartie(); }, journal: ecrireJournal, nouveauTour: () => nouveauTour(), lignesTour: () => (G.log || []) };
 })();

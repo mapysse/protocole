@@ -412,11 +412,12 @@ async function actCore(g, e, tour, io, L, init) {
     return;
   }
   if (cap.id === 'peste') {
-    const old = target.slots.G;
+    const cote = cap.cote;   // « du même côté » : le côté imprimé sur la carte (droit)
+    const old = target.slots[cote];
     if (isLock(old)) { L(line + ' : la cible porte déjà une carte qui ne peut être remplacée.'); return; }
-    if (me.slots.G === e.card) me.slots.G = null;
+    if (me.slots[cote] === e.card) me.slots[cote] = null;
     if (old) dropCap(g, target, old, q);
-    target.slots.G = e.card;
+    target.slots[cote] = e.card;
     L(line + ` : la Peste passe sur ${target.def.nom}` + (old ? ` (${old.cap.nom} au cimetière).` : '.'));
     sporesJump(g, e, target, L);
     return;
@@ -598,7 +599,7 @@ function botScore(g, pi, pos, a) {
     const tg = tgtOf(t); if (!tg) return 0;
     if (cap.id === 'brouillage') return 0.9;
     if (cap.id === 'venin' || cap.id === 'halte') return 1.2 + (tg.def.vit <= 3 ? 0.6 : 0);
-    if (cap.id === 'peste') return isLock(tg.slots.G) ? -1 : (c.slots.G && c.slots.G.cap.id === 'peste' ? 2.4 : 1.7) + (tg.slots.G ? 0.3 : 0);
+    if (cap.id === 'peste') { const s = cap.cote; return isLock(tg.slots[s]) ? -1 : (c.slots[s] && c.slots[s].cap.id === 'peste' ? 2.4 : 1.7) + (tg.slots[s] ? 0.3 : 0); }
     if (cap.id === 'fievre') return carries(tg) ? 1.3 : 0.2;
     let d = cap.dmg;
     if (c.def.id === 'dz' && isLast(p, c) && d > 0) d += 2;

@@ -11,7 +11,8 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `defis.html` : les règles en 1 minute (`partie.html?tuto=0`, visite du plateau sans jouer), parties guidées 1 (`partie.html?tuto`, les bases, +25 gemmes) et 2 (`partie.html?tuto=2`, les cartes de base, +25 gemmes, script SQL 10), code dans `js/tuto.js` ; chacune s'arrête dès ses objectifs atteints
 - `boutique.html` : effets de terrain à 50 gemmes (catalogue et dessins dans `js/terrains.js`, styles dans `css/terrains.css`, script SQL 08)
 - `classement.html` : classement du mode Classé, tous les joueurs (script SQL 09)
-- `profil.html` : pseudo, avatar, compte (e-mail + mot de passe), statistiques
+- `profil.html` : pseudo, avatar, compte (e-mail + mot de passe), statistiques, **historique des parties** (replay tour par tour du journal, script SQL 12)
+- `stats.html` : stats par carte pour l'équilibrage (taux de victoire, nombre de fois jouée), réservée aux admins (table `admins` du script 12) ; lien en bas de l'historique du Profil
 - `equipe.html?p=…` : choix de l'équipe pour une partie en ligne
 - `partie.html?p=…` : la partie en ligne ; `partie.html` seul = contre le bot
 
@@ -33,7 +34,11 @@ Il faut internet (Supabase). L'entraînement contre le bot marche même sans.
 - `js/classeur.js`, `js/editeur.js`, `js/profil.js` : une par page
 - `css/app.css` : Classeur, Decks, Profil, barre de navigation
 - `css/mobile.css` : téléphone et tablette (chargé en dernier partout) ; le plateau se joue en paysage, textes agrandis quand l'écran est petit (classe `petit-ecran`)
-- `js/accueil.js`, `js/equipe.js`, `js/partie.js` : une par page
+- `js/accueil.js`, `js/equipe.js`, `js/partie.js` : une par page (`index.html?chercher=classe` relance une recherche, utilisé par « Rejouer »)
+- `js/bilan.js` : MVP et chiffres d'une partie, écran de fin (Revanche, Rejouer), replay du journal ; `js/stats.js` : page stats ; `css/historique.css` : leurs styles
+
+## Fin de partie en ligne : résultat vérifié par le serveur (script 12)
+Chaque écran envoie à chaque tour une empreinte du plateau. Le serveur ne déclare le gagnant (et ne donne Elo, gemmes et défis) que si les deux écrans sont d'accord. Désaccord en Classé : partie annulée, sans Elo, signalée dans `stats.html`. Si l'autre écran ne répond plus à la fin, le résultat est accepté au bout de 3 minutes.
 - `images/` : cartes (cartes_V1) et plateau
 - `font/` : KH Interference (titres, licence d'essai à remplacer avant la mise en ligne publique)
 - `fonts/` : Formaxis, PP Fraktion

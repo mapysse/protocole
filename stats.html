@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0c0b0e">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/app/icone-192.png">
+  <link rel="apple-touch-icon" href="images/app/icone-apple-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Protocole · Stats des cartes</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/da.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/historique.css">
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body class="page app" data-page="profil">
+  <div class="fond"></div>
+  <nav id="nav" data-page="profil"></nav>
+
+  <main class="contenu etroit" id="stats">
+    <header class="titre-page">
+      <div><h1>Stats des cartes</h1><p>Pour l'équilibrage : taux de victoire et nombre de fois jouée, carte par carte.</p></div>
+    </header>
+    <div class="st-filtres">
+      <div class="segment" id="f-source"><button data-v="ligne" class="on">En ligne</button><button data-v="bot">Contre le bot</button></div>
+      <select id="f-mode" aria-label="Mode"><option value="">Tous les modes</option><option value="classe">Classé</option><option value="detente">Détente</option><option value="draft">Draft</option></select>
+      <select id="f-jours" aria-label="Période"><option value="">Depuis toujours</option><option value="30">30 derniers jours</option><option value="7">7 derniers jours</option></select>
+    </div>
+    <div id="st-contenu"><p class="vide"><span class="tourne"></span>Chargement…</p></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/commun.js"></script>
+  <script src="js/cartes.js"></script>
+  <script src="js/regles.js"></script>
+  <script src="js/collection.js"></script>
+  <script src="js/effets.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/bilan.js"></script>
+  <script src="js/stats.js"></script>
+</body>
+</html>
